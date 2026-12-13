@@ -76,6 +76,36 @@ export function MarketsExplorerPage({
     [instruments],
   );
 
+  const highlights = useMemo(() => {
+    if (instruments.length === 0) return [];
+    const benchmark = instruments.find((i) => i.symbol === 'BTLX') ?? instruments[0];
+    const topGainer = [...instruments].sort((a, b) => b.changePct - a.changePct)[0];
+    const topVolume = [...instruments].sort((a, b) => b.volume24h - a.volume24h)[0];
+    const tightestSpread = [...instruments].sort((a, b) => a.baseSpreadBps - b.baseSpreadBps)[0];
+    return [
+      {
+        label: 'Synthetic Index',
+        inst: benchmark,
+        metric: formatPrice(benchmark.lastPrice, benchmark.priceScale),
+      },
+      {
+        label: 'Top Session Gainer',
+        inst: topGainer,
+        metric: formatPrice(topGainer.lastPrice, topGainer.priceScale),
+      },
+      {
+        label: 'Highest 24h Volume',
+        inst: topVolume,
+        metric: `${formatCompactNumber(topVolume.volume24h)} vol`,
+      },
+      {
+        label: 'Tightest Spread',
+        inst: tightestSpread,
+        metric: `${tightestSpread.baseSpreadBps.toFixed(1)} bps`,
+      },
+    ];
+  }, [instruments]);
+
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     const list = instruments.filter((i) => {
@@ -115,6 +145,36 @@ export function MarketsExplorerPage({
         </div>
         <Badge tone="accent">Explicitly Simulated Synthetic Feed</Badge>
       </div>
+
+      {highlights.length > 0 && (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          {highlights.map((h) => (
+            <button
+              key={h.label}
+              type="button"
+              onClick={() => onOpenDetail(h.inst.symbol)}
+              className="rounded-md border border-border bg-surface px-3.5 py-3 text-left hover:border-border-strong hover:bg-surface-elevated/40 transition-colors"
+            >
+              <div className="text-[10px] uppercase tracking-wider text-ink-muted">{h.label}</div>
+              <div className="flex items-center justify-between gap-2 mt-1">
+                <span className="font-mono text-sm font-semibold text-ink-primary">{h.inst.symbol}</span>
+                <span className="font-mono tabular-nums text-sm font-semibold">
+                  {h.metric}
+                </span>
+              </div>
+              <div className="flex items-center justify-between gap-2 mt-1">
+                <span className="text-[11px] text-ink-muted truncate">{h.inst.sector}</span>
+                <PriceChange
+                  change={h.inst.change}
+                  changePct={h.inst.changePct}
+                  priceScale={h.inst.priceScale}
+                  compact
+                />
+              </div>
+            </button>
+          ))}
+        </div>
+      )}
 
       <Card>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">

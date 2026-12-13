@@ -137,7 +137,19 @@ export function DashboardPage({
       {/* Top Account & Simulation Strip */}
       <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
         <div className="rounded-md border border-border bg-surface px-3.5 py-2">
-          <div className="text-[11px] uppercase tracking-wider text-ink-muted">Portfolio Value</div>
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[11px] uppercase tracking-wider text-ink-muted">Portfolio Value</span>
+            {portfolio && (
+              <span
+                className={`font-mono tabular-nums text-[11px] font-medium ${
+                  portfolio.netReturnPct >= 0 ? 'text-gain' : 'text-loss'
+                }`}
+              >
+                {portfolio.netReturnPct >= 0 ? '+' : ''}
+                {portfolio.netReturnPct.toFixed(2)}%
+              </span>
+            )}
+          </div>
           <div className="font-mono tabular-nums text-base font-semibold mt-0.5">
             {portfolio ? formatCurrency(portfolio.totalPortfolioValue) : <Skeleton className="h-5 w-24 mt-1" />}
           </div>
@@ -147,6 +159,11 @@ export function DashboardPage({
           <div className="font-mono tabular-nums text-base font-semibold mt-0.5">
             {portfolio ? formatCurrency(portfolio.availableCash) : <Skeleton className="h-5 w-24 mt-1" />}
           </div>
+          {portfolio && portfolio.reservedCash > 0 && (
+            <div className="text-[10px] font-mono text-ink-muted">
+              Reserved {formatCurrency(portfolio.reservedCash)}
+            </div>
+          )}
         </div>
         <div className="rounded-md border border-border bg-surface px-3.5 py-2">
           <div className="text-[11px] uppercase tracking-wider text-ink-muted">Unrealized P&amp;L</div>

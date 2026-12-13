@@ -43,7 +43,7 @@ test.describe('Bantler Markets End-to-End Journeys', () => {
     await expect(page.getByText('NVRX Synthetic Price')).toBeVisible();
 
     // 5. Submit resting BUY LIMIT order below market
-    await page.getByLabel(/Quantity/i).fill('5');
+    await page.getByRole('spinbutton', { name: /Quantity/i }).fill('5');
     await page.getByLabel(/Limit Price/i).fill('150.00');
     await page.getByRole('button', { name: /Review BUY NVRX/i }).click();
     await page.getByRole('button', { name: /Submit Simulated BUY/i }).click();
@@ -51,7 +51,7 @@ test.describe('Bantler Markets End-to-End Journeys', () => {
 
     // 6. Submit a MARKET BUY order that matches simulator ask liquidity
     await page.getByRole('button', { name: 'Market Order' }).click();
-    await page.getByLabel(/Quantity/i).fill('3');
+    await page.getByRole('spinbutton', { name: /Quantity/i }).fill('3');
     await page.getByRole('button', { name: /Review BUY NVRX/i }).click();
     await page.getByRole('button', { name: /Submit Simulated BUY/i }).click();
     await expect(page.getByText(/BUY NVRX — FILLED/i).first()).toBeVisible({ timeout: 10000 });
@@ -59,7 +59,7 @@ test.describe('Bantler Markets End-to-End Journeys', () => {
     // 7. Trigger a valid backend rejection (insufficient funds) and verify explanation
     expecting422Rejection = true;
     await page.getByRole('button', { name: 'Limit Order' }).click();
-    await page.getByLabel(/Quantity/i).fill('10000');
+    await page.getByRole('spinbutton', { name: /Quantity/i }).fill('10000');
     await page.getByLabel(/Limit Price/i).fill('150.00');
     await page.getByRole('button', { name: /Review BUY NVRX/i }).click();
     await page.getByRole('button', { name: /Submit Simulated BUY/i }).click();

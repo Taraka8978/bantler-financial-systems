@@ -205,18 +205,88 @@ export function OrderEntryPanel({
           error={qtyError}
         />
 
+        {/* Quick Quantity Presets */}
+        <div className="flex flex-wrap items-center gap-1.5" aria-label="Quick quantity presets">
+          {[1, 5, 10, 25].map((preset) => (
+            <button
+              key={preset}
+              type="button"
+              onClick={() => setQuantityInput(String(preset * instrument.lotSize))}
+              className="px-2 py-0.5 rounded-sm border border-border bg-canvas text-[11px] font-mono text-ink-secondary hover:text-ink-primary hover:border-border-strong transition-colors"
+            >
+              {preset * instrument.lotSize}
+            </button>
+          ))}
+          <button
+            type="button"
+            onClick={() => {
+              const unitPrice = referenceEstimatePrice > 0 ? referenceEstimatePrice : instrument.lastPrice;
+              const rawMax =
+                side === 'BUY'
+                  ? unitPrice > 0
+                    ? Math.floor(availableCash / unitPrice)
+                    : 0
+                  : availableShares;
+              const lotAligned = Math.floor(rawMax / instrument.lotSize) * instrument.lotSize;
+              if (lotAligned > 0) {
+                setQuantityInput(String(lotAligned));
+              }
+            }}
+            className="px-2 py-0.5 rounded-sm border border-border bg-canvas text-[11px] font-mono text-accent hover:border-accent/50 transition-colors ml-auto"
+          >
+            Max
+          </button>
+        </div>
+
         {orderType === 'LIMIT' ? (
-          <Input
-            label={`Limit Price (Tick ${instrument.tickSize})`}
-            type="number"
-            step={instrument.tickSize}
-            min={instrument.tickSize}
-            mono
-            value={limitPriceInput}
-            onChange={(e) => setLimitPriceInput(e.target.value)}
-            error={priceError}
-            hint="Click any level in the Order Book to populate price."
-          />
+          <div className="space-y-1.5">
+            <Input
+              label={`Limit Price (Tick ${instrument.tickSize})`}
+              type="number"
+              step={instrument.tickSize}
+              min={instrument.tickSize}
+              mono
+              value={limitPriceInput}
+              onChange={(e) => setLimitPriceInput(e.target.value)}
+              error={priceError}
+            />
+            <div className="flex flex-wrap items-center justify-between gap-1.5 text-[11px]">
+              <span className="text-ink-muted">Snap to book:</span>
+              <div className="flex items-center gap-1">
+                {orderBook?.bestBid != null && (
+                  <button
+                    type="button"
+                    onClick={() => setLimitPriceInput(orderBook.bestBid!.toFixed(instrument.priceScale))}
+                    className="px-2 py-0.5 rounded-sm border border-border bg-canvas font-mono text-gain hover:border-gain/40 transition-colors"
+                  >
+                    Bid {formatPrice(orderBook.bestBid, instrument.priceScale)}
+                  </button>
+                )}
+                {orderBook?.midpoint != null && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const snapped =
+                        Math.round(orderBook.midpoint! / instrument.tickSize) * instrument.tickSize;
+                      setLimitPriceInput(snapped.toFixed(instrument.priceScale));
+                    }}
+                    className="px-2 py-0.5 rounded-sm border border-border bg-canvas font-mono text-ink-secondary hover:text-ink-primary hover:border-border-strong transition-colors"
+                  >
+                    Mid
+                  </button>
+                )}
+                {orderBook?.bestAsk != null && (
+                  <button
+                    type="button"
+                    onClick={() => setLimitPriceInput(orderBook.bestAsk!.toFixed(instrument.priceScale))}
+                    className="px-2 py-0.5 rounded-sm border border-border bg-canvas font-mono text-loss hover:border-loss/40 transition-colors"
+                  >
+                    Ask {formatPrice(orderBook.bestAsk, instrument.priceScale)}
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
         ) : (
           <div className="rounded-md border border-border bg-canvas px-3 py-2 text-xs text-ink-secondary">
             Executes immediately against resting Bantler Core liquidity. Any unfilled remainder is cancelled per MVP policy.

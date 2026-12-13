@@ -76,6 +76,8 @@ export function CandlestickChart({
         borderColor: '#1E293B',
         timeVisible: true,
         secondsVisible: false,
+        fixLeftEdge: true,
+        rightOffset: 2,
       },
     });
 
