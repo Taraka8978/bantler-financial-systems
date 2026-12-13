@@ -1,0 +1,21 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: bantler-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: bantler
+      POSTGRES_USER: ${BANTLER_DB_USERNAME:-bantler_app}
+      POSTGRES_PASSWORD: ${BANTLER_DB_PASSWORD:-bantler_dev_password}
+    ports:
+      - "5432:5432"
+    volumes:
+      - bantler_pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${BANTLER_DB_USERNAME:-bantler_app} -d bantler"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  bantler_pg_data:

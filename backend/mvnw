@@ -1,0 +1,36 @@
+#!/bin/sh
+# Apache Maven Wrapper (only-script POSIX launcher)
+set -eu
+
+BASE_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+PROPS="$BASE_DIR/.mvn/wrapper/maven-wrapper.properties"
+DISTRIBUTION_URL=$(grep '^distributionUrl=' "$PROPS" | cut -d'=' -f2-)
+
+if [ -z "$DISTRIBUTION_URL" ]; then
+  echo "Error: distributionUrl not found in $PROPS" >&2
+  exit 1
+fi
+
+MAVEN_USER_HOME="${MAVEN_USER_HOME:-$HOME/.m2}"
+DIST_ZIP=$(basename "$DISTRIBUTION_URL")
+DIST_NAME=${DIST_ZIP%-bin.zip}
+DIST_DIR="$MAVEN_USER_HOME/wrapper/dists/$DIST_NAME"
+MVN_BIN="$DIST_DIR/$DIST_NAME/bin/mvn"
+
+if [ ! -x "$MVN_BIN" ]; then
+  mkdir -p "$DIST_DIR"
+  TMP_ZIP="$DIST_DIR/$DIST_ZIP"
+  if command -v curl >/dev/null 2>&1; then
+    curl -fsSL "$DISTRIBUTION_URL" -o "$TMP_ZIP"
+  elif command -v wget >/dev/null 2>&1; then
+    wget -qO "$TMP_ZIP" "$DISTRIBUTION_URL"
+  else
+    echo "Error: curl or wget is required to download Maven." >&2
+    exit 1
+  fi
+  unzip -q -o "$TMP_ZIP" -d "$DIST_DIR"
+  rm -f "$TMP_ZIP"
+  chmod +x "$MVN_BIN"
+fi
+
+exec "$MVN_BIN" "$@"

@@ -1,0 +1,272 @@
+import { useMemo, useState } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { ArrowUpDown, Search, Star } from 'lucide-react';
+import { clsx } from 'clsx';
+import { api } from '@/lib/apiClient';
+import { formatCompactNumber, formatPrice } from '@/lib/format';
+import { Card } from '@/components/ui/Card';
+import { Input, Select } from '@/components/ui/Input';
+import { Badge } from '@/components/ui/Badge';
+import { Button } from '@/components/ui/Button';
+import { PriceChange } from '@/components/ui/PriceChange';
+import { EmptyState, ErrorBanner, Skeleton } from '@/components/ui/FeedbackStates';
+
+type SortKey = 'symbol' | 'lastPrice' | 'changePct' | 'volume24h';
+
+function formatAssetClass(value: string): string {
+  switch (value) {
+    case 'SYNTHETIC_EQUITY':
+      return 'Synthetic Equity';
+    case 'SYNTHETIC_INDEX':
+      return 'Synthetic Index';
+    case 'SYNTHETIC_RATES':
+      return 'Synthetic Rates';
+    default:
+      return value
+        .toLowerCase()
+        .split('_')
+        .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+        .join(' ');
+  }
+}
+
+export function MarketsExplorerPage({
+  onSelectForTrade,
+  onOpenDetail,
+}: {
+  onSelectForTrade: (symbol: string) => void;
+  onOpenDetail: (symbol: string) => void;
+}) {
+  const queryClient = useQueryClient();
+  const [search, setSearch] = useState('');
+  const [sector, setSector] = useState('All');
+  const [assetClass, setAssetClass] = useState('All');
+  const [sortKey, setSortKey] = useState<SortKey>('symbol');
+  const [sortAsc, setSortAsc] = useState(true);
+
+  const instrumentsQuery = useQuery({
+    queryKey: ['instruments'],
+    queryFn: () => api.listInstruments(),
+    refetchInterval: 5000,
+  });
+
+  const watchlistsQuery = useQuery({
+    queryKey: ['watchlists'],
+    queryFn: () => api.listWatchlists(),
+  });
+
+  const toggleWatchlist = useMutation({
+    mutationFn: ({ watchlistId, symbol, inList }: { watchlistId: string; symbol: string; inList: boolean }) =>
+      inList ? api.removeWatchlistSymbol(watchlistId, symbol) : api.addWatchlistSymbol(watchlistId, symbol),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ['watchlists'] });
+    },
+  });
+
+  const instruments = instrumentsQuery.data ?? [];
+  const primaryWatchlist = watchlistsQuery.data?.[0];
+  const watchedSet = new Set((primaryWatchlist?.items ?? []).map((i) => i.symbol));
+
+  const sectors = useMemo(
+    () => ['All', ...Array.from(new Set(instruments.map((i) => i.sector))).sort()],
+    [instruments],
+  );
+  const assetClasses = useMemo(
+    () => ['All', ...Array.from(new Set(instruments.map((i) => i.assetClass))).sort()],
+    [instruments],
+  );
+
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    const list = instruments.filter((i) => {
+      const matchesQ =
+        !q ||
+        i.symbol.toLowerCase().includes(q) ||
+        i.name.toLowerCase().includes(q) ||
+        i.sector.toLowerCase().includes(q);
+      const matchesSector = sector === 'All' || i.sector === sector;
+      const matchesClass = assetClass === 'All' || i.assetClass === assetClass;
+      return matchesQ && matchesSector && matchesClass;
+    });
+    return [...list].sort((a, b) => {
+      let cmp = 0;
+      if (sortKey === 'symbol') cmp = a.symbol.localeCompare(b.symbol);
+      else cmp = a[sortKey] - b[sortKey];
+      return sortAsc ? cmp : -cmp;
+    });
+  }, [instruments, search, sector, assetClass, sortKey, sortAsc]);
+
+  const handleSort = (key: SortKey) => {
+    if (sortKey === key) setSortAsc((v) => !v);
+    else {
+      setSortKey(key);
+      setSortAsc(key === 'symbol');
+    }
+  };
+
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-lg font-semibold tracking-tight">Simulated Markets Explorer</h1>
+          <p className="text-xs text-ink-secondary">
+            Browse synthetic Bantler instruments, inspect specifications, and manage your watchlist.
+          </p>
+        </div>
+        <Badge tone="accent">Explicitly Simulated Synthetic Feed</Badge>
+      </div>
+
+      <Card>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div className="relative">
+            <Input
+              label="Search Instruments"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Symbol, name, or sector..."
+              className="pl-8"
+            />
+            <Search className="h-3.5 w-3.5 text-ink-muted absolute left-2.5 top-[34px]" />
+          </div>
+          <Select label="Sector" value={sector} onChange={(e) => setSector(e.target.value)}>
+            {sectors.map((s) => (
+              <option key={s} value={s}>
+                {s}
+              </option>
+            ))}
+          </Select>
+          <Select label="Asset Class" value={assetClass} onChange={(e) => setAssetClass(e.target.value)}>
+            {assetClasses.map((ac) => (
+              <option key={ac} value={ac}>
+                {ac === 'All' ? 'All Asset Classes' : formatAssetClass(ac)}
+              </option>
+            ))}
+          </Select>
+        </div>
+      </Card>
+
+      <Card bodyClassName="p-0">
+        {instrumentsQuery.isError ? (
+          <div className="p-4">
+            <ErrorBanner message="Failed to load markets." onRetry={() => void instrumentsQuery.refetch()} />
+          </div>
+        ) : instrumentsQuery.isLoading ? (
+          <div className="p-4 space-y-2">
+            {Array.from({ length: 6 }).map((_, i) => (
+              <Skeleton key={i} className="h-10 w-full" />
+            ))}
+          </div>
+        ) : filtered.length === 0 ? (
+          <div className="p-6">
+            <EmptyState
+              title="No matching instruments"
+              description="Try clearing your search query or sector filter."
+            />
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead className="border-b border-border bg-canvas/60 text-[11px] uppercase tracking-wider text-ink-muted">
+                <tr>
+                  <th className="px-4 py-3 font-medium">Watch</th>
+                  <th className="px-4 py-3 font-medium">
+                    <button type="button" onClick={() => handleSort('symbol')} className="inline-flex items-center gap-1 uppercase hover:text-ink-primary">
+                      Instrument <ArrowUpDown className="h-3 w-3" />
+                    </button>
+                  </th>
+                  <th className="px-4 py-3 font-medium">Sector</th>
+                  <th className="px-4 py-3 font-medium text-right">
+                    <button type="button" onClick={() => handleSort('lastPrice')} className="inline-flex items-center gap-1 uppercase hover:text-ink-primary">
+                      Last Price <ArrowUpDown className="h-3 w-3" />
+                    </button>
+                  </th>
+                  <th className="px-4 py-3 font-medium text-right">
+                    <button type="button" onClick={() => handleSort('changePct')} className="inline-flex items-center gap-1 uppercase hover:text-ink-primary">
+                      Session Move <ArrowUpDown className="h-3 w-3" />
+                    </button>
+                  </th>
+                  <th className="px-4 py-3 font-medium text-right">
+                    <button type="button" onClick={() => handleSort('volume24h')} className="inline-flex items-center gap-1 uppercase hover:text-ink-primary">
+                      24h Vol <ArrowUpDown className="h-3 w-3" />
+                    </button>
+                  </th>
+                  <th className="px-4 py-3 font-medium text-right">Tick / Lot</th>
+                  <th className="px-4 py-3 font-medium text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border/50">
+                {filtered.map((inst) => {
+                  const inList = watchedSet.has(inst.symbol);
+                  return (
+                    <tr key={inst.symbol} className="hover:bg-surface-elevated/40">
+                      <td className="px-4 py-3">
+                        {primaryWatchlist && (
+                          <button
+                            type="button"
+                            aria-label={inList ? `Remove ${inst.symbol} from watchlist` : `Add ${inst.symbol} to watchlist`}
+                            onClick={() =>
+                              toggleWatchlist.mutate({
+                                watchlistId: primaryWatchlist.id,
+                                symbol: inst.symbol,
+                                inList,
+                              })
+                            }
+                            className={clsx(
+                              'p-1 rounded-sm transition-colors',
+                              inList ? 'text-accent' : 'text-ink-muted hover:text-accent',
+                            )}
+                          >
+                            <Star className={clsx('h-4 w-4', inList && 'fill-current')} />
+                          </button>
+                        )}
+                      </td>
+                      <td className="px-4 py-3">
+                        <button
+                          type="button"
+                          onClick={() => onOpenDetail(inst.symbol)}
+                          className="text-left group"
+                        >
+                          <div className="font-mono font-semibold text-ink-primary group-hover:text-accent">
+                            {inst.symbol}
+                          </div>
+                          <div className="text-[11px] text-ink-secondary">{inst.name}</div>
+                        </button>
+                      </td>
+                      <td className="px-4 py-3 text-ink-secondary">{inst.sector}</td>
+                      <td className="px-4 py-3 font-mono tabular-nums text-right font-semibold">
+                        {formatPrice(inst.lastPrice, inst.priceScale)}
+                      </td>
+                      <td className="px-4 py-3 text-right">
+                        <PriceChange
+                          change={inst.change}
+                          changePct={inst.changePct}
+                          priceScale={inst.priceScale}
+                        />
+                      </td>
+                      <td className="px-4 py-3 font-mono tabular-nums text-right text-ink-secondary">
+                        {formatCompactNumber(inst.volume24h)}
+                      </td>
+                      <td className="px-4 py-3 font-mono tabular-nums text-right text-ink-muted">
+                        {inst.tickSize} / {inst.lotSize}
+                      </td>
+                      <td className="px-4 py-3 text-right">
+                        <div className="inline-flex items-center gap-2">
+                          <Button variant="secondary" size="sm" onClick={() => onOpenDetail(inst.symbol)}>
+                            Inspect
+                          </Button>
+                          <Button size="sm" onClick={() => onSelectForTrade(inst.symbol)}>
+                            Trade
+                          </Button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </Card>
+    </div>
+  );
+}

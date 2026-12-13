@@ -1,0 +1,9 @@
+spring:
+  datasource:
+    url: ${BANTLER_DB_URL:jdbc:postgresql://localhost:5432/bantler}
+    driver-class-name: org.postgresql.Driver
+    username: ${BANTLER_DB_USERNAME:bantler_app}
+    password: ${BANTLER_DB_PASSWORD:bantler_dev_password}
+  jpa:
+    hibernate:
+      ddl-auto: validate

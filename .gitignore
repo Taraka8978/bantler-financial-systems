@@ -1,0 +1,27 @@
+# Environment & secrets
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# OS & editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.iml
+
+# Java / Maven
+backend/target/
+backend/data/
+*.log
+
+# Node / Frontend / Playwright
+**/node_modules/
+frontend/dist/
+frontend/.vite/
+*.tsbuildinfo
+tests/test-results/
+tests/playwright-report/
+playwright-report/
+test-results/

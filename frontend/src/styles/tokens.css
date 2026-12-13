@@ -1,0 +1,40 @@
+:root {
+  /* Core surfaces */
+  --bg-canvas: #0b0f14;
+  --bg-surface: #111722;
+  --bg-elevated: #171f2e;
+  --bg-muted: #1c2638;
+
+  /* Borders */
+  --border-subtle: #1e293b;
+  --border-strong: #334155;
+
+  /* Typography */
+  --text-primary: #f1f5f9;
+  --text-secondary: #94a3b8;
+  --text-muted: #7c8da6;
+
+  /* Primary accent (restrained institutional teal) */
+  --accent-primary: #14b8a6;
+  --accent-hover: #0d9488;
+  --accent-soft: rgba(20, 184, 166, 0.14);
+
+  /* Semantic market states */
+  --semantic-gain: #10b981;
+  --semantic-gain-soft: rgba(16, 185, 129, 0.14);
+  --semantic-loss: #ef4444;
+  --semantic-loss-soft: rgba(239, 68, 68, 0.14);
+  --semantic-warn: #f59e0b;
+  --semantic-warn-soft: rgba(245, 158, 11, 0.14);
+
+  /* Chart tokens */
+  --chart-grid: rgba(148, 163, 184, 0.08);
+  --chart-crosshair: #475569;
+  --chart-up: #10b981;
+  --chart-down: #ef4444;
+
+  /* Motion & focus */
+  --duration-fast: 120ms;
+  --duration-normal: 180ms;
+  --focus-ring: 0 0 0 2px rgba(20, 184, 166, 0.45);
+}
