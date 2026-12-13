@@ -38,10 +38,16 @@ function getCookie(name: string): string | null {
   return match ? decodeURIComponent(match.split('=')[1] ?? '') : null;
 }
 
+const API_BASE = ((import.meta.env.VITE_API_BASE_URL as string | undefined) ?? '').replace(/\/$/, '');
+
+function apiUrl(path: string): string {
+  return `${API_BASE}${path}`;
+}
+
 async function ensureCsrfToken(): Promise<string | null> {
   const existing = getCookie('XSRF-TOKEN');
   if (existing) return existing;
-  await fetch('/api/v1/auth/csrf', { credentials: 'include' });
+  await fetch(apiUrl('/api/v1/auth/csrf'), { credentials: 'include' });
   return getCookie('XSRF-TOKEN');
 }
 
@@ -59,7 +65,7 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
     }
   }
 
-  const response = await fetch(path, {
+  const response = await fetch(apiUrl(path), {
     ...init,
     method,
     headers,

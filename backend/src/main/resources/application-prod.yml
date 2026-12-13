@@ -1,3 +1,6 @@
+server:
+  forward-headers-strategy: framework
+
 spring:
   datasource:
     url: ${BANTLER_DB_URL:jdbc:postgresql://localhost:5432/bantler}

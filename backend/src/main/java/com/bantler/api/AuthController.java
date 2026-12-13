@@ -138,7 +138,7 @@ public class AuthController {
         ResponseCookie cookie = ResponseCookie.from(properties.getSecurity().getCookieName(), token)
                 .httpOnly(true)
                 .secure(properties.getSecurity().isCookieSecure())
-                .sameSite("Lax")
+                .sameSite(properties.getSecurity().getCookieSameSite())
                 .path("/")
                 .maxAge(Duration.ofSeconds(maxAgeSeconds))
                 .build();

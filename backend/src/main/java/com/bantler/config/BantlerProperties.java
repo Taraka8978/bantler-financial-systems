@@ -22,6 +22,7 @@ public class BantlerProperties {
         private String sessionSecret = "change-me-to-a-64-character-random-secret-key-for-local-dev-only";
         private String cookieName = "BANTLER_SESSION";
         private boolean cookieSecure = false;
+        private String cookieSameSite = "Lax";
         private long sessionTtlSeconds = 86400;
         private List<String> corsAllowedOrigins = List.of("http://localhost:5173", "http://127.0.0.1:5173");
 
@@ -31,6 +32,8 @@ public class BantlerProperties {
         public void setCookieName(String cookieName) { this.cookieName = cookieName; }
         public boolean isCookieSecure() { return cookieSecure; }
         public void setCookieSecure(boolean cookieSecure) { this.cookieSecure = cookieSecure; }
+        public String getCookieSameSite() { return cookieSameSite; }
+        public void setCookieSameSite(String cookieSameSite) { this.cookieSameSite = cookieSameSite; }
         public long getSessionTtlSeconds() { return sessionTtlSeconds; }
         public void setSessionTtlSeconds(long sessionTtlSeconds) { this.sessionTtlSeconds = sessionTtlSeconds; }
         public List<String> getCorsAllowedOrigins() { return corsAllowedOrigins; }
