@@ -6,7 +6,7 @@ param(
 
 $ErrorActionPreference = "Stop"
 $Root = Split-Path -Parent $PSScriptRoot
-$JdkHome = "C:\Program Files\Java\jdk-26"
+$JdkHome = Join-Path $env:USERPROFILE ".jdk\jdk-25\jdk-25.0.2"
 
 if (Test-Path $JdkHome) {
     $env:JAVA_HOME = $JdkHome

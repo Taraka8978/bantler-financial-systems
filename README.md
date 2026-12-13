@@ -12,7 +12,7 @@ Bantler Financial Systems is a full-stack **simulated paper-trading and market a
 ## Technology Stack
 
 - **Frontend:** React 19, TypeScript (`strict: true`), Vite 6, Tailwind CSS, TradingView `lightweight-charts`, `@tanstack/react-query`, `lucide-react`, `zod`
-- **Backend:** Java 21 bytecode (`--release 21` on JDK 26), Spring Boot 3.5, Spring Web, Spring Security, Spring Data JPA, Flyway, Bean Validation, SpringDoc OpenAPI, JUnit 5
+- **Backend:** Java 25 bytecode (`--release 25` on JDK 25), Spring Boot 3.5, Spring Web, Spring Security, Spring Data JPA, Flyway, Bean Validation, SpringDoc OpenAPI, JUnit 5
 - **Database:** PostgreSQL 16 (via Docker Compose or native install), with an H2 `MODE=PostgreSQL` fallback profile (`local-h2`) for zero-dependency local runs
 
 ---
@@ -37,7 +37,7 @@ bantler-financial-systems/
 
 ## Prerequisites
 
-- **JDK 21+** (configured for Oracle JDK 26 at `C:\Program Files\Java\jdk-26` with `--release 21`)
+- **JDK 25** (LTS; configured with `--release 25`)
 - **Maven Wrapper:** Included (`backend/mvnw.cmd` / `backend/mvnw` — automatically provisions Apache Maven 3.9.9)
 - **Node.js 22+ & npm 10+**
 - **PostgreSQL 16 or Docker** *(optional for `local-h2` fallback; required for PostgreSQL `dev`/`prod` profiles)*
@@ -99,6 +99,6 @@ npm run build
 
 ## Troubleshooting
 
-- **Java `javapath` hangs on Windows:** Set `JAVA_HOME=C:\Program Files\Java\jdk-26` (handled automatically by `backend/mvnw.cmd` and `scripts/dev.ps1`).
+- **Java `javapath` hangs on Windows:** Set `JAVA_HOME=C:\Users\<you>\.jdk\jdk-25\jdk-25.0.2` (handled automatically by `backend/mvnw.cmd` and `scripts/dev.ps1`).
 - **Resetting local H2 synthetic database:** Stop the backend and remove `backend/data/bantler*` before restarting.
 - **Database unavailable:** If `dev` or `prod` PostgreSQL cannot be reached, verify `BANTLER_DB_URL`, `BANTLER_DB_USERNAME`, and `BANTLER_DB_PASSWORD`, or switch to `SPRING_PROFILES_ACTIVE=local-h2`.

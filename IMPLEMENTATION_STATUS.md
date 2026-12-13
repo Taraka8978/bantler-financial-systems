@@ -12,7 +12,7 @@
 | Tool / Component | Status | Verified Details |
 | :--- | :--- | :--- |
 | **Workspace Isolation** | Verified | Built in dedicated directory `c:\Users\tarak\OneDrive\Desktop\Projects\bantler-financial-systems`; `narrative-analytics-enginge-main` untouched (`git status` clean). |
-| **Java (JDK 26)** | Verified | Oracle JDK `26+35-2893` at `C:\Program Files\Java\jdk-26`; compiled with `--release 21`. |
+| **Java (JDK 25)** | Verified | Eclipse Temurin/Microsoft JDK 25.0.2 at `C:\Users\tarak\.jdk\jdk-25\jdk-25.0.2`; compiled with `--release 25`. |
 | **Maven Wrapper** | Verified | `backend/mvnw.cmd` bootstrapped Apache Maven `3.9.9` and ran tests & packaging without a global `mvn` install. |
 | **Node.js & npm** | Verified | Node.js `v22.14.0`, npm `10.9.2`. |
 | **PostgreSQL & Docker** | Not Installed Locally | `docker` and `psql` are absent on this host; `docker-compose.yml` provides PostgreSQL 16 configuration, while local runtime/tests ran against H2 `MODE=PostgreSQL` (`local-h2` and `test` profiles) executing the exact Flyway migrations (`V1` + `V2`). |

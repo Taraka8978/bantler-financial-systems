@@ -8,7 +8,7 @@
 ```text
 bantler-financial-systems/
 ├── frontend/                 # React 19 + TypeScript (strict) + Vite + Tailwind + Lightweight Charts
-├── backend/                  # Java (Spring Boot 3.5 modular monolith, compiled with --release 21 on JDK 26)
+├── backend/                  # Java (Spring Boot 3.5 modular monolith, compiled with --release 25 on JDK 25)
 ├── docs/                     # ARCHITECTURE.md, MARKET_RULES.md, SECURITY.md, API.md, TESTING.md, ROADMAP.md
 ├── scripts/                  # PowerShell helpers for local dev, verification, and synthetic data reset
 ├── tests/                    # End-to-end Playwright specs
