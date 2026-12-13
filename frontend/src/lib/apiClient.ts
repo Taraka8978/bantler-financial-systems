@@ -92,7 +92,10 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
 }
 
 export const api = {
-  getHealth: () => request<{ status: string; service: string; profile: string }>('/api/v1/health'),
+  getHealth: () =>
+    request<{ status: string; service: string; profile: string; demoAccountsEnabled?: boolean }>(
+      '/api/v1/health',
+    ),
 
   // Auth
   session: () => request<{ authenticated: boolean; user?: UserAccount }>('/api/v1/auth/session'),

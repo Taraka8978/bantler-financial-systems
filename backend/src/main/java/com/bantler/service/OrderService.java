@@ -7,7 +7,10 @@ import com.bantler.core.model.*;
 import com.bantler.domain.entity.*;
 import com.bantler.domain.repository.*;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -437,7 +440,26 @@ public class OrderService {
         AccountEntity account = accountRepository.findByUserId(userId)
                 .orElseThrow(() -> new BantlerException(HttpStatus.NOT_FOUND, "ACCOUNT_NOT_FOUND", "Account not found."));
         String symFilter = (symbol == null || symbol.isBlank()) ? null : symbol.trim().toUpperCase(Locale.ROOT);
-        return orderRepository.searchAccountOrders(account.getId(), symFilter, status, fromTime, toTime, pageable);
+        Specification<OrderEntity> spec = (root, query, cb) -> {
+            List<jakarta.persistence.criteria.Predicate> predicates = new ArrayList<>();
+            predicates.add(cb.equal(root.get("accountId"), account.getId()));
+            if (symFilter != null) {
+                predicates.add(cb.equal(cb.upper(root.get("symbol")), symFilter));
+            }
+            if (status != null) {
+                predicates.add(cb.equal(root.get("status"), status));
+            }
+            if (fromTime != null) {
+                predicates.add(cb.greaterThanOrEqualTo(root.get("createdAt"), fromTime));
+            }
+            if (toTime != null) {
+                predicates.add(cb.lessThanOrEqualTo(root.get("createdAt"), toTime));
+            }
+            return cb.and(predicates.toArray(jakarta.persistence.criteria.Predicate[]::new));
+        };
+        Pageable sorted = PageRequest.of(pageable.getPageNumber(), pageable.getPageSize(),
+                Sort.by(Sort.Direction.DESC, "createdAt"));
+        return orderRepository.findAll(spec, sorted);
     }
 
     @Transactional(readOnly = true)
@@ -460,7 +482,26 @@ public class OrderService {
         AccountEntity account = accountRepository.findByUserId(userId)
                 .orElseThrow(() -> new BantlerException(HttpStatus.NOT_FOUND, "ACCOUNT_NOT_FOUND", "Account not found."));
         String symFilter = (symbol == null || symbol.isBlank()) ? null : symbol.trim().toUpperCase(Locale.ROOT);
-        return tradeRepository.searchAccountTrades(account.getId(), symFilter, fromTime, toTime, pageable);
+        Specification<TradeEntity> spec = (root, query, cb) -> {
+            List<jakarta.persistence.criteria.Predicate> predicates = new ArrayList<>();
+            predicates.add(cb.or(
+                    cb.equal(root.get("buyerAccountId"), account.getId()),
+                    cb.equal(root.get("sellerAccountId"), account.getId())
+            ));
+            if (symFilter != null) {
+                predicates.add(cb.equal(cb.upper(root.get("symbol")), symFilter));
+            }
+            if (fromTime != null) {
+                predicates.add(cb.greaterThanOrEqualTo(root.get("executedAt"), fromTime));
+            }
+            if (toTime != null) {
+                predicates.add(cb.lessThanOrEqualTo(root.get("executedAt"), toTime));
+            }
+            return cb.and(predicates.toArray(jakarta.persistence.criteria.Predicate[]::new));
+        };
+        Pageable sorted = PageRequest.of(pageable.getPageNumber(), pageable.getPageSize(),
+                Sort.by(Sort.Direction.DESC, "executedAt"));
+        return tradeRepository.findAll(spec, sorted);
     }
 
     private void settleTakerFill(AccountEntity takerAccount, OrderEntity takerOrder, TradeExecution exec, Instant now) {

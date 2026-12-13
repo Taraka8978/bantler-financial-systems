@@ -1,16 +1,14 @@
 # Multi-stage Dockerfile for Bantler Backend (Java 25 + Spring Boot 3.5.12)
-FROM eclipse-temurin:25-jdk-jammy AS build
+FROM maven:3.9-eclipse-temurin-25 AS build
 WORKDIR /app
 
-COPY mvnw .
-COPY .mvn .mvn
 COPY pom.xml .
-RUN chmod +x mvnw && ./mvnw dependency:go-offline -B
+RUN mvn dependency:go-offline -B
 
 COPY src src
-RUN ./mvnw package -DskipTests -B
+RUN mvn package -DskipTests -B
 
-FROM eclipse-temurin:25-jre-jammy AS runtime
+FROM eclipse-temurin:25-jre
 WORKDIR /app
 
 RUN groupadd --system bantler && useradd --system --gid bantler bantler

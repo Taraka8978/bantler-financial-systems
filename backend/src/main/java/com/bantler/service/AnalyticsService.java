@@ -6,6 +6,8 @@ import com.bantler.core.model.OrderStatus;
 import com.bantler.domain.entity.*;
 import com.bantler.domain.repository.*;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -81,8 +83,9 @@ public class AnalyticsService {
                 .orElseThrow(() -> new BantlerException(HttpStatus.NOT_FOUND, "ACCOUNT_NOT_FOUND",
                         "Account not found."));
 
-        List<OrderEntity> orders = orderRepository.searchAccountOrders(
-                account.getId(), null, null, null, null, PageRequest.of(0, 500)
+        Specification<OrderEntity> orderSpec = (root, query, cb) -> cb.equal(root.get("accountId"), account.getId());
+        List<OrderEntity> orders = orderRepository.findAll(
+                orderSpec, PageRequest.of(0, 500, Sort.by(Sort.Direction.DESC, "createdAt"))
         ).getContent();
 
         long totalOrders = orders.size();
@@ -124,8 +127,12 @@ public class AnalyticsService {
                 ? slippageBpsSum.divide(BigDecimal.valueOf(slippageSamples), 2, RoundingMode.HALF_UP)
                 : BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP);
 
-        List<TradeEntity> trades = tradeRepository.searchAccountTrades(
-                account.getId(), null, null, null, PageRequest.of(0, 500)
+        Specification<TradeEntity> tradeSpec = (root, query, cb) -> cb.or(
+                cb.equal(root.get("buyerAccountId"), account.getId()),
+                cb.equal(root.get("sellerAccountId"), account.getId())
+        );
+        List<TradeEntity> trades = tradeRepository.findAll(
+                tradeSpec, PageRequest.of(0, 500, Sort.by(Sort.Direction.DESC, "executedAt"))
         ).getContent();
 
         BigDecimal totalNotional = BigDecimal.ZERO;
