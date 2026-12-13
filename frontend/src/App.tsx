@@ -17,6 +17,7 @@ import { api } from '@/lib/apiClient';
 import type { UserAccount } from '@/types/api';
 import { Button } from '@/components/ui/Button';
 import { Skeleton } from '@/components/ui/FeedbackStates';
+import { BantlerMark } from '@/components/ui/BantlerLogo';
 import { LandingPage } from '@/pages/LandingPage';
 import { AuthPage } from '@/pages/AuthPage';
 import { DashboardPage } from '@/pages/DashboardPage';
@@ -191,9 +192,7 @@ export default function App() {
               onClick={() => navigate('landing')}
               className="flex items-center gap-2.5 shrink-0 text-left"
             >
-              <div className="h-7 w-7 rounded-sm border border-border-strong bg-surface-elevated flex items-center justify-center font-bold text-xs">
-                B<span className="text-accent">.</span>
-              </div>
+              <BantlerMark className="h-7 w-7" />
               <span className="text-sm font-semibold tracking-tight hidden sm:inline">Bantler Markets</span>
             </button>
 

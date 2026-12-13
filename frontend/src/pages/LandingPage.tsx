@@ -13,6 +13,7 @@ import { api } from '@/lib/apiClient';
 import { formatPrice, formatSignedPct } from '@/lib/format';
 import { Button } from '@/components/ui/Button';
 import { Badge, simulatorStatusTone } from '@/components/ui/Badge';
+import { BantlerLogo } from '@/components/ui/BantlerLogo';
 import { clsx } from 'clsx';
 
 export function LandingPage({
@@ -50,19 +51,11 @@ export function LandingPage({
       {/* Top Bar */}
       <header className="border-b border-border bg-surface/90 backdrop-blur sticky top-0 z-30">
         <div className="max-w-7xl mx-auto px-3 sm:px-6 h-14 flex items-center justify-between gap-2 sm:gap-4">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <div className="h-8 w-8 shrink-0 rounded-md border border-border-strong bg-surface-elevated flex items-center justify-center font-bold text-sm tracking-tight">
-              B<span className="text-accent">.</span>
-            </div>
-            <div className="min-w-0">
-              <div className="text-xs sm:text-sm font-semibold tracking-tight leading-none truncate">
-                Bantler Financial Systems
-              </div>
-              <div className="hidden sm:block text-[11px] text-ink-muted mt-0.5 truncate">
-                Where Markets Meet Intelligence
-              </div>
-            </div>
-          </div>
+          <BantlerLogo
+            title="Bantler Financial Systems"
+            subtitle="Where Markets Meet Intelligence"
+            size="md"
+          />
 
           <nav className="hidden md:flex items-center gap-6 text-xs font-medium text-ink-secondary">
             <a href="#platform" className="hover:text-ink-primary transition-colors">Platform</a>

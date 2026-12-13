@@ -6,6 +6,7 @@ import type { UserAccount } from '@/types/api';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { ErrorBanner } from '@/components/ui/FeedbackStates';
+import { BantlerMark } from '@/components/ui/BantlerLogo';
 
 export function AuthPage({
   initialMode,
@@ -87,9 +88,7 @@ export function AuthPage({
                   : 'Starts with $100,000.00 in synthetic paper-trading funds.'}
               </p>
             </div>
-            <div className="h-8 w-8 rounded-md border border-border-strong bg-surface-elevated flex items-center justify-center font-bold text-sm">
-              B<span className="text-accent">.</span>
-            </div>
+            <BantlerMark className="h-9 w-9" />
           </div>
 
           <div className="grid grid-cols-2 gap-1 rounded-md bg-canvas p-1 border border-border">
