@@ -1,37 +1,37 @@
 :root {
-  /* Core surfaces */
-  --bg-canvas: #0b0f14;
-  --bg-surface: #111722;
-  --bg-elevated: #171f2e;
-  --bg-muted: #1c2638;
+  /* Core TradingView-inspired obsidian slate surfaces */
+  --bg-canvas: #0d1017;
+  --bg-surface: #131722;
+  --bg-elevated: #1e222d;
+  --bg-muted: #262b38;
 
-  /* Borders */
-  --border-subtle: #1e293b;
-  --border-strong: #334155;
+  /* Crisp hairline borders */
+  --border-subtle: #2a2e39;
+  --border-strong: #363a45;
 
   /* Typography */
   --text-primary: #f1f5f9;
-  --text-secondary: #94a3b8;
-  --text-muted: #7c8da6;
+  --text-secondary: #b2b5be;
+  --text-muted: #787b86;
 
-  /* Primary accent (restrained institutional teal) */
+  /* Primary accent (Bantler institutional teal) */
   --accent-primary: #14b8a6;
   --accent-hover: #0d9488;
-  --accent-soft: rgba(20, 184, 166, 0.14);
+  --accent-soft: rgba(20, 184, 166, 0.15);
 
   /* Semantic market states */
-  --semantic-gain: #10b981;
-  --semantic-gain-soft: rgba(16, 185, 129, 0.14);
-  --semantic-loss: #ef4444;
-  --semantic-loss-soft: rgba(239, 68, 68, 0.14);
+  --semantic-gain: #089981;
+  --semantic-gain-soft: rgba(8, 153, 129, 0.16);
+  --semantic-loss: #f23645;
+  --semantic-loss-soft: rgba(242, 54, 69, 0.16);
   --semantic-warn: #f59e0b;
-  --semantic-warn-soft: rgba(245, 158, 11, 0.14);
+  --semantic-warn-soft: rgba(245, 158, 11, 0.15);
 
   /* Chart tokens */
-  --chart-grid: rgba(148, 163, 184, 0.08);
-  --chart-crosshair: #475569;
-  --chart-up: #10b981;
-  --chart-down: #ef4444;
+  --chart-grid: rgba(42, 46, 57, 0.55);
+  --chart-crosshair: #5d606b;
+  --chart-up: #089981;
+  --chart-down: #f23645;
 
   /* Motion & focus */
   --duration-fast: 120ms;

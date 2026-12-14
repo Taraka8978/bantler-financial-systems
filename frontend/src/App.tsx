@@ -8,16 +8,18 @@ import {
   ListOrdered,
   LogOut,
   Menu,
+  Search,
   Settings,
   ShieldCheck,
   X,
 } from 'lucide-react';
 import { clsx } from 'clsx';
 import { api } from '@/lib/apiClient';
-import type { UserAccount } from '@/types/api';
+import type { Instrument, UserAccount } from '@/types/api';
 import { Button } from '@/components/ui/Button';
 import { Skeleton } from '@/components/ui/FeedbackStates';
 import { BantlerMark } from '@/components/ui/BantlerLogo';
+import { SymbolSearchModal } from '@/components/trading/SymbolSearchModal';
 import { LandingPage } from '@/pages/LandingPage';
 import { AuthPage } from '@/pages/AuthPage';
 import { DashboardPage } from '@/pages/DashboardPage';
@@ -86,6 +88,7 @@ export default function App() {
   const [selectedSymbol, setSelectedSymbol] = useState('BTLX');
   const [detailSymbol, setDetailSymbol] = useState(initial.detailSymbol ?? 'BTLX');
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [symbolSearchOpen, setSymbolSearchOpen] = useState(false);
 
   const syncRoute = (nextView: AppView, nextAuthMode = authMode, nextDetailSymbol = detailSymbol) => {
     setView(nextView);
@@ -118,6 +121,26 @@ export default function App() {
   });
 
   const user = meQuery.data ?? null;
+
+  const headerInstrumentsQuery = useQuery<Instrument[]>({
+    queryKey: ['instruments'],
+    queryFn: () => api.listInstruments(),
+    enabled: Boolean(user),
+    staleTime: 4000,
+  });
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        if (user && view !== 'landing' && view !== 'auth') {
+          e.preventDefault();
+          setSymbolSearchOpen((open) => !open);
+        }
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [user, view]);
 
   useEffect(() => {
     if (!meQuery.isLoading && user && view === 'auth') {
@@ -183,20 +206,34 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-canvas text-ink-primary flex flex-col">
-      {/* Top Workspace Header */}
+      {/* Top TradingView-Style Workspace Header */}
       <header className="border-b border-border bg-surface sticky top-0 z-40">
-        <div className="max-w-[1440px] mx-auto px-4 h-14 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-6 min-w-0">
+        <div className="max-w-[1600px] mx-auto px-3 sm:px-4 h-12 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-4 min-w-0">
             <button
               type="button"
               onClick={() => navigate('landing')}
-              className="flex items-center gap-2.5 shrink-0 text-left"
+              className="flex items-center gap-2 shrink-0 text-left group"
             >
-              <BantlerMark className="h-7 w-7" />
-              <span className="text-sm font-semibold tracking-tight hidden sm:inline">Bantler Markets</span>
+              <BantlerMark className="h-6 w-6 transition-transform group-hover:scale-105" />
+              <span className="text-sm font-semibold tracking-tight hidden sm:inline">Bantler</span>
             </button>
 
-            <nav className="hidden md:flex items-center gap-1" aria-label="Primary navigation">
+            <button
+              type="button"
+              onClick={() => setSymbolSearchOpen(true)}
+              aria-label="Open symbol search"
+              className="hidden sm:inline-flex items-center gap-2 h-8 px-2.5 rounded-sm border border-border bg-canvas hover:border-border-strong text-xs text-ink-secondary hover:text-ink-primary transition-colors"
+            >
+              <Search className="h-3.5 w-3.5 text-accent" />
+              <span className="font-mono font-semibold text-ink-primary">{selectedSymbol}</span>
+              <span className="hidden xl:inline text-ink-muted">Search</span>
+              <kbd className="hidden xl:inline px-1.5 py-0.5 text-[10px] font-mono rounded-sm bg-surface border border-border text-ink-muted">
+                Ctrl+K
+              </kbd>
+            </button>
+
+            <nav className="hidden lg:flex items-center gap-0.5" aria-label="Primary navigation">
               {NAV_ITEMS.map((item) => {
                 const Icon = item.icon;
                 const active = view === item.id || (item.id === 'markets' && view === 'instrument');
@@ -206,7 +243,7 @@ export default function App() {
                     type="button"
                     onClick={() => navigate(item.id)}
                     className={clsx(
-                      'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-sm text-xs font-medium transition-colors',
+                      'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-sm text-xs font-medium transition-colors whitespace-nowrap',
                       active
                         ? 'bg-surface-elevated text-ink-primary border border-border-strong'
                         : 'text-ink-secondary hover:text-ink-primary hover:bg-surface-elevated/50',
@@ -220,15 +257,15 @@ export default function App() {
             </nav>
           </div>
 
-          <div className="flex items-center gap-3 shrink-0">
-            <span className="hidden xl:inline-flex items-center gap-1.5 rounded-sm border border-border bg-canvas px-2.5 py-1 text-[11px] text-ink-secondary">
+          <div className="flex items-center gap-2.5 shrink-0">
+            <span className="hidden xl:inline-flex items-center gap-1.5 rounded-sm border border-border bg-canvas px-2 py-1 text-[11px] text-ink-secondary">
               <ShieldCheck className="h-3.5 w-3.5 text-accent" />
-              Simulated Paper Trading
+              Paper Trading
             </span>
 
             <div className="hidden sm:block text-right">
               <div className="text-xs font-medium leading-none">{user.fullName}</div>
-              <div className="text-[11px] font-mono text-ink-muted mt-0.5">{user.accountCode}</div>
+              <div className="text-[10px] font-mono text-ink-muted mt-0.5">{user.accountCode}</div>
             </div>
 
             <Button
@@ -237,7 +274,7 @@ export default function App() {
               aria-label="Sign out"
               onClick={() => logoutMutation.mutate()}
               loading={logoutMutation.isPending}
-              className="hidden md:inline-flex"
+              className="hidden lg:inline-flex"
             >
               <LogOut className="h-3.5 w-3.5" />
               Sign Out
@@ -247,16 +284,16 @@ export default function App() {
               type="button"
               aria-label="Toggle navigation menu"
               onClick={() => setMobileNavOpen((v) => !v)}
-              className="md:hidden p-1.5 rounded-sm border border-border text-ink-secondary hover:text-ink-primary"
+              className="lg:hidden p-1.5 rounded-sm border border-border text-ink-secondary hover:text-ink-primary"
             >
               {mobileNavOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
             </button>
           </div>
         </div>
 
-        {/* Mobile Nav Drawer */}
+        {/* Mobile / Tablet Nav Drawer */}
         {mobileNavOpen && (
-          <div className="md:hidden border-t border-border bg-surface px-4 py-3 space-y-1">
+          <div className="lg:hidden border-t border-border bg-surface px-4 py-3 space-y-1">
             {NAV_ITEMS.map((item) => {
               const Icon = item.icon;
               const active = view === item.id;
@@ -286,7 +323,7 @@ export default function App() {
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 max-w-[1440px] w-full mx-auto px-4 py-5">
+      <main className="flex-1 max-w-[1600px] w-full mx-auto px-3 sm:px-4 py-4">
         {view === 'terminal' && (
           <DashboardPage
             selectedSymbol={selectedSymbol}
@@ -294,6 +331,7 @@ export default function App() {
             onOpenInstrumentDetail={(sym) => {
               syncRoute('instrument', authMode, sym);
             }}
+            onOpenSymbolSearch={() => setSymbolSearchOpen(true)}
           />
         )}
         {view === 'markets' && (
@@ -341,6 +379,20 @@ export default function App() {
           />
         )}
       </main>
+
+      <SymbolSearchModal
+        open={symbolSearchOpen}
+        instruments={headerInstrumentsQuery.data ?? []}
+        selectedSymbol={selectedSymbol}
+        onSelect={(sym) => {
+          setSelectedSymbol(sym);
+          setSymbolSearchOpen(false);
+          if (view !== 'terminal') {
+            syncRoute('terminal');
+          }
+        }}
+        onClose={() => setSymbolSearchOpen(false)}
+      />
     </div>
   );
 }

@@ -138,12 +138,17 @@ export function MarketsExplorerPage({
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-lg font-semibold tracking-tight">Simulated Markets Explorer</h1>
+          <h1 className="text-lg font-semibold tracking-tight">Bantler Market Screener</h1>
           <p className="text-xs text-ink-secondary">
-            Browse synthetic Bantler instruments, inspect specifications, and manage your watchlist.
+            Filter synthetic instruments by sector, asset class, session return, and liquidity before launching Supercharts.
           </p>
         </div>
-        <Badge tone="accent">Explicitly Simulated Synthetic Feed</Badge>
+        <div className="flex items-center gap-2">
+          <span className="text-xs font-mono text-ink-muted">
+            {filtered.length} / {instruments.length} instruments
+          </span>
+          <Badge tone="accent">Explicitly Simulated Synthetic Feed</Badge>
+        </div>
       </div>
 
       {highlights.length > 0 && (
@@ -177,31 +182,54 @@ export function MarketsExplorerPage({
       )}
 
       <Card>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div className="relative">
-            <Input
-              label="Search Instruments"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Symbol, name, or sector..."
-              className="pl-8"
-            />
-            <Search className="h-3.5 w-3.5 text-ink-muted absolute left-2.5 top-[34px]" />
-          </div>
-          <Select label="Sector" value={sector} onChange={(e) => setSector(e.target.value)}>
+        <div className="space-y-3">
+          <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Sector quick filters">
             {sectors.map((s) => (
-              <option key={s} value={s}>
+              <button
+                key={s}
+                type="button"
+                onClick={() => setSector(s)}
+                className={clsx(
+                  'px-2.5 py-1 rounded-sm text-xs font-medium transition-colors',
+                  sector === s
+                    ? 'bg-accent/15 text-accent border border-accent/40'
+                    : 'bg-canvas text-ink-secondary border border-border hover:text-ink-primary hover:border-border-strong',
+                )}
+              >
                 {s}
-              </option>
+              </button>
             ))}
-          </Select>
-          <Select label="Asset Class" value={assetClass} onChange={(e) => setAssetClass(e.target.value)}>
-            {assetClasses.map((ac) => (
-              <option key={ac} value={ac}>
-                {ac === 'All' ? 'All Asset Classes' : formatAssetClass(ac)}
-              </option>
-            ))}
-          </Select>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div className="relative">
+              <Input
+                label="Search Instruments"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Symbol, name, or sector..."
+                className="pl-8"
+              />
+              <Search className="h-3.5 w-3.5 text-ink-muted absolute left-2.5 top-[34px]" />
+            </div>
+            <Select
+              label="Sort Order"
+              value={sortKey}
+              onChange={(e) => handleSort(e.target.value as SortKey)}
+            >
+              <option value="symbol">Symbol (A-Z)</option>
+              <option value="changePct">Session Move (%)</option>
+              <option value="volume24h">24h Volume</option>
+              <option value="lastPrice">Last Price</option>
+            </Select>
+            <Select label="Asset Class" value={assetClass} onChange={(e) => setAssetClass(e.target.value)}>
+              {assetClasses.map((ac) => (
+                <option key={ac} value={ac}>
+                  {ac === 'All' ? 'All Asset Classes' : formatAssetClass(ac)}
+                </option>
+              ))}
+            </Select>
+          </div>
         </div>
       </Card>
 

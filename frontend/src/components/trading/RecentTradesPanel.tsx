@@ -15,7 +15,7 @@ export function RecentTradesPanel({
   loading?: boolean;
 }) {
   return (
-    <Card title="Market Tape" subtitle="Executed Simulated Matches" bodyClassName="p-0">
+    <Card title="Market Tape" subtitle="Executed Simulated Matches" bodyClassName="p-0 flex-1 flex flex-col" className="h-full flex flex-col">
       {loading && trades.length === 0 ? (
         <div className="p-3 space-y-2">
           {Array.from({ length: 6 }).map((_, i) => (
@@ -23,7 +23,7 @@ export function RecentTradesPanel({
           ))}
         </div>
       ) : trades.length === 0 ? (
-        <div className="p-3">
+        <div className="p-4 flex-1 flex items-center justify-center min-h-[190px]">
           <EmptyState
             title="No executions yet"
             description="Completed matches for this instrument will appear here in real time."

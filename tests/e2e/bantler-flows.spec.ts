@@ -28,16 +28,25 @@ test.describe('Bantler Markets End-to-End Journeys', () => {
     const uniqueEmail = `e2e-${Date.now()}@bantler.local`;
     await page.getByLabel('Full Name').fill('E2E Verification Trader');
     await page.getByLabel('Email Address').fill(uniqueEmail);
-    await page.getByLabel('Password').fill('BantlerE2E!2026');
+    await page.getByLabel('Password', { exact: true }).fill('BantlerE2E!2026');
     await page.getByRole('button', { name: 'Create Simulated Account' }).click();
 
-    // 3. Dashboard loads with $100,000.00 portfolio & cash and real rendered candlestick canvas
+    // 3. Dashboard loads with $100,000.00 portfolio & cash and real rendered Superchart canvas
     await expect(page.getByText('$100,000.00').first()).toBeVisible({ timeout: 15000 });
     await expect(page.getByLabel('BTLX candlestick chart')).toBeVisible();
     const canvasCount = await page.locator('[aria-label="BTLX candlestick chart"] canvas').count();
     expect(canvasCount).toBeGreaterThan(0);
 
-    // 4. Switch to NVRX and add/remove watchlist check via Markets Explorer
+    // 3b. Exercise TradingView Superchart style & indicator toggles + Symbol Search modal
+    await page.getByRole('button', { name: 'Area', exact: true }).click();
+    await page.getByRole('button', { name: 'Candles', exact: true }).click();
+    await page.getByRole('button', { name: 'EMA 9', exact: true }).click();
+    await expect(page.getByText('EMA(9)')).toBeVisible();
+    await page.getByRole('button', { name: 'Open symbol search' }).click();
+    await expect(page.getByLabel('Search symbols')).toBeVisible();
+    await page.keyboard.press('Escape');
+
+    // 4. Switch to NVRX via Watchlist sidebar
     await page.getByRole('button', { name: /^All \(/ }).click();
     await page.getByRole('button', { name: /NVRX/ }).first().click();
     await expect(page.getByText('NVRX Synthetic Price')).toBeVisible();
@@ -55,6 +64,12 @@ test.describe('Bantler Markets End-to-End Journeys', () => {
     await page.getByRole('button', { name: /Review BUY NVRX/i }).click();
     await page.getByRole('button', { name: /Submit Simulated BUY/i }).click();
     await expect(page.getByText(/BUY NVRX — FILLED/i).first()).toBeVisible({ timeout: 10000 });
+
+    // 6b. Check bottom Account Manager Positions & Executed Trades tabs
+    await page.getByRole('button', { name: /^Positions \(/ }).click();
+    await expect(page.getByRole('button', { name: 'Close', exact: true }).first()).toBeVisible();
+    await page.getByRole('button', { name: /^Executed Trades \(/ }).click();
+    await expect(page.getByText('NVRX').first()).toBeVisible();
 
     // 7. Trigger a valid backend rejection (insufficient funds) and verify explanation
     expecting422Rejection = true;
@@ -89,13 +104,13 @@ test.describe('Bantler Markets End-to-End Journeys', () => {
     await expect(page.getByText('Metric Definitions & Formulas')).toBeVisible();
 
     await page.getByRole('button', { name: 'Markets', exact: true }).click();
-    await expect(page.getByText('Simulated Markets Explorer')).toBeVisible();
+    await expect(page.getByText('Bantler Market Screener')).toBeVisible();
     await page.getByRole('button', { name: 'Inspect' }).first().click();
     await expect(page.getByText(/Simulated Instrument/i)).toBeVisible();
 
     // 10. Refresh browser and confirm HTTP-only cookie session persists
     await page.reload();
-    await expect(page.getByText('Bantler Markets').first()).toBeVisible({ timeout: 10000 });
+    await expect(page.getByRole('button', { name: 'Sign out' })).toBeVisible({ timeout: 10000 });
     await expect(page.getByText(/Simulated Instrument/i)).toBeVisible({ timeout: 10000 });
 
     expect(pageErrors).toEqual([]);

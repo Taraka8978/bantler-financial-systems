@@ -29,11 +29,13 @@ export function OrderEntryPanel({
   orderBook,
   portfolio,
   suggestedPrice,
+  orderIntent,
 }: {
   instrument: Instrument;
   orderBook?: OrderBookSnapshot;
   portfolio?: PortfolioSummary;
   suggestedPrice?: number | null;
+  orderIntent?: { side: OrderSide; quantity?: number; nonce: number } | null;
 }) {
   const queryClient = useQueryClient();
   const { pushToast } = useToast();
@@ -58,6 +60,17 @@ export function OrderEntryPanel({
       setLimitPriceInput(suggestedPrice.toFixed(instrument.priceScale));
     }
   }, [suggestedPrice, instrument.priceScale]);
+
+  useEffect(() => {
+    if (orderIntent) {
+      setSide(orderIntent.side);
+      if (orderIntent.quantity !== undefined && orderIntent.quantity > 0) {
+        setQuantityInput(String(orderIntent.quantity));
+      }
+      setOrderType('MARKET');
+      setSubmitError(null);
+    }
+  }, [orderIntent]);
 
   const position = portfolio?.positions.find((p) => p.symbol === instrument.symbol);
   const availableShares = position?.availableQuantity ?? 0;
