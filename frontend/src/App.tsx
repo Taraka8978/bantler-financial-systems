@@ -52,18 +52,20 @@ const NAV_ITEMS: Array<{ id: Exclude<AppView, 'landing' | 'auth' | 'instrument'>
 
 function parseHashRoute(): { view: AppView; authMode: 'login' | 'register'; detailSymbol?: string } {
   const hash = window.location.hash.replace(/^#\/?/, '').trim();
-  if (!hash) return { view: 'landing', authMode: 'login' };
-  if (hash === 'login') return { view: 'auth', authMode: 'login' };
-  if (hash === 'register') return { view: 'auth', authMode: 'register' };
-  if (hash === 'terminal') return { view: 'terminal', authMode: 'login' };
-  if (hash === 'markets') return { view: 'markets', authMode: 'login' };
-  if (hash.startsWith('markets/')) {
-    return { view: 'instrument', authMode: 'login', detailSymbol: decodeURIComponent(hash.slice('markets/'.length)) };
+  const path = window.location.pathname.replace(/^\/+|\/+$/g, '').trim();
+  const route = hash || path;
+  if (!route) return { view: 'landing', authMode: 'login' };
+  if (route === 'login') return { view: 'auth', authMode: 'login' };
+  if (route === 'register') return { view: 'auth', authMode: 'register' };
+  if (route === 'terminal') return { view: 'terminal', authMode: 'login' };
+  if (route === 'markets') return { view: 'markets', authMode: 'login' };
+  if (route.startsWith('markets/')) {
+    return { view: 'instrument', authMode: 'login', detailSymbol: decodeURIComponent(route.slice('markets/'.length)) };
   }
-  if (hash === 'orders') return { view: 'orders', authMode: 'login' };
-  if (hash === 'portfolio') return { view: 'portfolio', authMode: 'login' };
-  if (hash === 'insights') return { view: 'insights', authMode: 'login' };
-  if (hash === 'settings') return { view: 'settings', authMode: 'login' };
+  if (route === 'orders') return { view: 'orders', authMode: 'login' };
+  if (route === 'portfolio') return { view: 'portfolio', authMode: 'login' };
+  if (route === 'insights') return { view: 'insights', authMode: 'login' };
+  if (route === 'settings') return { view: 'settings', authMode: 'login' };
   return { view: 'landing', authMode: 'login' };
 }
 

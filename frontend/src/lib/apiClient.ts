@@ -44,10 +44,16 @@ function apiUrl(path: string): string {
   return `${API_BASE}${path}`;
 }
 
+const CSRF_EXEMPT_PATHS = new Set(['/api/v1/auth/login', '/api/v1/auth/register']);
+
 async function ensureCsrfToken(): Promise<string | null> {
   const existing = getCookie('XSRF-TOKEN');
   if (existing) return existing;
-  await fetch(apiUrl('/api/v1/auth/csrf'), { credentials: 'include' });
+  try {
+    await fetch(apiUrl('/api/v1/auth/csrf'), { credentials: 'include' });
+  } catch {
+    return null;
+  }
   return getCookie('XSRF-TOKEN');
 }
 
@@ -58,7 +64,7 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
     headers.set('Content-Type', 'application/json');
   }
 
-  if (method !== 'GET' && method !== 'HEAD' && method !== 'OPTIONS') {
+  if (method !== 'GET' && method !== 'HEAD' && method !== 'OPTIONS' && !CSRF_EXEMPT_PATHS.has(path)) {
     const csrf = await ensureCsrfToken();
     if (csrf) {
       headers.set('X-XSRF-TOKEN', csrf);

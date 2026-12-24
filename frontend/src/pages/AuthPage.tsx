@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, BarChart3, Cpu, Eye, EyeOff, Lock, ShieldCheck } from 'lucide-react';
 import { api, ApiClientError } from '@/lib/apiClient';
@@ -24,6 +24,11 @@ export function AuthPage({
   const [showPassword, setShowPassword] = useState(false);
   const [fullName, setFullName] = useState('');
   const [error, setError] = useState<{ code?: string; message: string; fields?: Record<string, string> } | null>(null);
+
+  useEffect(() => {
+    setMode(initialMode);
+    setError(null);
+  }, [initialMode]);
 
   const healthQuery = useQuery({
     queryKey: ['health'],
@@ -229,7 +234,7 @@ export function AuthPage({
             </form>
 
             <div className="border-t border-border pt-4 space-y-2">
-              {healthQuery.data?.demoAccountsEnabled && (
+              {healthQuery.data?.demoAccountsEnabled ? (
                 <div className="flex items-center justify-between gap-2 text-xs">
                   <span className="text-ink-muted">Local Dev Demo Account:</span>
                   <button
@@ -240,6 +245,23 @@ export function AuthPage({
                     Fill Demo Trader Credentials
                   </button>
                 </div>
+              ) : (
+                healthQuery.data &&
+                mode === 'login' && (
+                  <div className="flex items-center justify-between gap-2 text-xs">
+                    <span className="text-ink-muted">No demo account seeded in production.</span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMode('register');
+                        setError(null);
+                      }}
+                      className="text-accent hover:underline font-medium"
+                    >
+                      Register Free Account
+                    </button>
+                  </div>
+                )
               )}
               <p className="text-[11px] text-ink-muted flex items-start gap-1.5">
                 <ShieldCheck className="h-3.5 w-3.5 text-accent shrink-0 mt-0.5" />

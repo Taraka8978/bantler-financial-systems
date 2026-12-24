@@ -23,6 +23,11 @@ test.describe('Bantler Markets End-to-End Journeys', () => {
     await expect(page.getByText(/Simulated Paper-Trading Environment/i)).toBeVisible();
     await expect(page.getByText('BTLX').first()).toBeVisible();
 
+    // 1b. Direct /login path renders Sign In screen (both hash and path routing)
+    await page.goto('/login');
+    await expect(page.getByText('Sign in to Bantler Markets')).toBeVisible();
+    await page.goto('/');
+
     // 2. Register a fresh user
     await page.getByRole('button', { name: /Create Paper Account|Start Paper Trading/i }).first().click();
     const uniqueEmail = `e2e-${Date.now()}@bantler.local`;
