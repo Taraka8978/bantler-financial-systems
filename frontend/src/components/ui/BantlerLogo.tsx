@@ -1,6 +1,11 @@
+import { useId } from 'react';
 import { clsx } from 'clsx';
 
 export function BantlerMark({ className }: { className?: string }) {
+  const uid = useId().replace(/:/g, '');
+  const blueId = `bantlerBlueWave-${uid}`;
+  const greenId = `bantlerGreenArrow-${uid}`;
+
   return (
     <svg
       viewBox="0 0 64 64"
@@ -9,42 +14,56 @@ export function BantlerMark({ className }: { className?: string }) {
       className={clsx('shrink-0', className)}
     >
       <defs>
-        <linearGradient id="bantlerMarkGrad" x1="14" y1="10" x2="50" y2="54" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#F8FAFC" />
-          <stop offset="55%" stopColor="#E2E8F0" />
-          <stop offset="100%" stopColor="#94A3B8" />
+        <linearGradient id={blueId} x1="14" y1="50" x2="46" y2="24" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#0066FF" />
+          <stop offset="100%" stopColor="#1D9BF0" />
+        </linearGradient>
+        <linearGradient id={greenId} x1="14" y1="43" x2="51" y2="9" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#00B96B" />
+          <stop offset="100%" stopColor="#14E88D" />
         </linearGradient>
       </defs>
-      <rect x="2" y="2" width="60" height="60" rx="14" fill="#0B0F14" stroke="#334155" strokeWidth="2" />
+      {/* Dark obsidian badge */}
+      <rect x="2" y="2" width="60" height="60" rx="14" fill="#081120" stroke="#1E3250" strokeWidth="2" />
+
+      {/* Crisp geometric B frame (upper stem & upper bowl, cleanly separated from chart arrows) */}
       <path
-        d="M17 28V11H39.5L47 18.5V25.5L41.5 31H24"
-        stroke="url(#bantlerMarkGrad)"
-        strokeWidth="3.4"
-        strokeLinecap="square"
+        d="M17 31.5V13.5H31.5C37.8 13.5 41.8 16.4 42.3 20.4"
+        stroke="#2B6FF7"
+        strokeWidth="4.0"
+        strokeLinecap="butt"
         strokeLinejoin="miter"
       />
+
+      {/* Lower B bowl (cleanly separated from center waist and bottom-left diagonal) */}
       <path
-        d="M23.5 25V17H36.5L40.5 21V23.5L36.5 27.5H23.5"
-        stroke="url(#bantlerMarkGrad)"
-        strokeWidth="3.0"
-        strokeLinecap="square"
+        d="M42.3 32.8C45.7 35 47.4 38.2 47.4 42.0C47.4 47.5 43.0 51.2 35.4 51.2H24.2"
+        stroke="#2B6FF7"
+        strokeWidth="4.0"
+        strokeLinecap="butt"
+        strokeLinejoin="round"
+      />
+
+      {/* Lower parallel market trajectory (electric cobalt) */}
+      <path
+        d="M15.2 50.5L25.0 40.3L29.6 44.3L43.2 26.8"
+        stroke={`url(#${blueId})`}
+        strokeWidth="3.8"
+        strokeLinecap="butt"
         strokeLinejoin="miter"
       />
+
+      {/* Upper primary market trajectory (emerald green) */}
       <path
-        d="M17 32.5H41.5L47 38V45.5L39.5 53H17V32.5Z"
-        stroke="url(#bantlerMarkGrad)"
-        strokeWidth="3.4"
-        strokeLinecap="square"
+        d="M15.2 42.2L24.5 32.4L29.3 36.6L46.8 14.3"
+        stroke={`url(#${greenId})`}
+        strokeWidth="4.0"
+        strokeLinecap="butt"
         strokeLinejoin="miter"
       />
-      <path
-        d="M23.5 39.5V47H36.5L40.5 43V40.5L36.5 36.5"
-        stroke="url(#bantlerMarkGrad)"
-        strokeWidth="3.0"
-        strokeLinecap="square"
-        strokeLinejoin="miter"
-      />
-      <polygon points="21.5,34.5 40.5,34.5 38,37.5 24,37.5" fill="#14B8A6" />
+
+      {/* Sharp breakout arrowhead */}
+      <polygon points="50.8,9.2 41.3,13.5 48.9,19.3" fill="#14E88D" />
     </svg>
   );
 }
