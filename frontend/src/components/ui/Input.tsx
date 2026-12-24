@@ -57,9 +57,8 @@ export function Select({ label, error, id, className, children, ...props }: Sele
       )}
       <select
         id={selectId}
-        style={{ colorScheme: 'dark' }}
         className={clsx(
-          'w-full h-9 rounded-md border bg-canvas px-2.5 text-sm text-ink-primary transition-colors',
+          'w-full h-9 rounded-md border bg-surface px-2.5 text-sm text-ink-primary transition-colors',
           error ? 'border-loss' : 'border-border-strong focus:border-accent',
           className,
         )}

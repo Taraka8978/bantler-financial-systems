@@ -171,7 +171,7 @@ export function OrderEntryPanel({
             onClick={() => setSide('BUY')}
             className={clsx(
               'h-8 rounded-sm text-xs font-semibold transition-colors',
-              side === 'BUY' ? 'bg-gain text-canvas' : 'text-ink-secondary hover:text-ink-primary',
+              side === 'BUY' ? 'bg-gain text-white shadow-sm' : 'text-ink-secondary hover:text-ink-primary',
             )}
           >
             Buy {instrument.symbol}

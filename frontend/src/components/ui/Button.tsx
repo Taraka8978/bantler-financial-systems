@@ -13,15 +13,15 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const VARIANT_CLASSES: Record<Variant, string> = {
   primary:
-    'bg-accent text-canvas hover:bg-accent-hover border border-transparent font-semibold',
+    'bg-accent text-accent-ink hover:bg-accent-hover border border-transparent font-semibold shadow-sm',
   secondary:
-    'bg-surface-elevated text-ink-primary hover:bg-surface-muted border border-border-strong font-medium',
+    'bg-surface text-ink-primary hover:bg-surface-elevated border border-border-strong font-medium shadow-sm',
   ghost:
     'bg-transparent text-ink-secondary hover:text-ink-primary hover:bg-surface-elevated border border-transparent font-medium',
   danger:
     'bg-loss-soft text-loss hover:bg-loss hover:text-white border border-loss/30 font-medium',
-  buy: 'bg-gain text-canvas hover:brightness-110 border border-transparent font-semibold',
-  sell: 'bg-loss text-white hover:brightness-110 border border-transparent font-semibold',
+  buy: 'bg-gain text-white hover:brightness-105 border border-transparent font-semibold shadow-sm',
+  sell: 'bg-loss text-white hover:brightness-105 border border-transparent font-semibold shadow-sm',
 };
 
 const SIZE_CLASSES: Record<Size, string> = {
@@ -43,7 +43,7 @@ export function Button({
     <button
       disabled={disabled || loading}
       className={clsx(
-        'inline-flex items-center justify-center gap-2 transition-colors duration-150 disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap',
+        'inline-flex items-center justify-center gap-2 transition-all duration-150 active:scale-[0.985] disabled:opacity-50 disabled:cursor-not-allowed disabled:active:scale-100 whitespace-nowrap select-none',
         VARIANT_CLASSES[variant],
         SIZE_CLASSES[size],
         className,

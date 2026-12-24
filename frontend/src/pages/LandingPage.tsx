@@ -18,7 +18,8 @@ import { api } from '@/lib/apiClient';
 import { formatCompactNumber, formatPrice, formatSignedPct } from '@/lib/format';
 import { Button } from '@/components/ui/Button';
 import { Badge, simulatorStatusTone } from '@/components/ui/Badge';
-import { BantlerLogo } from '@/components/ui/BantlerLogo';
+import { BantlerLogo, BantlerMark } from '@/components/ui/BantlerLogo';
+import { ThemeSwitcher } from '@/components/ui/ThemeSwitcher';
 import { PriceChange } from '@/components/ui/PriceChange';
 import { CandlestickChart } from '@/components/charts/CandlestickChart';
 import { SymbolSearchModal } from '@/components/trading/SymbolSearchModal';
@@ -104,6 +105,7 @@ export function LandingPage({
           </div>
 
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <ThemeSwitcher compact />
             {isAuthenticated ? (
               <Button size="sm" onClick={onNavigateApp}>
                 Open Terminal
@@ -514,12 +516,8 @@ export function LandingPage({
         {/* Brand Showcase & Security Architecture */}
         <section id="methodology" className="border-t border-border">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-            <div className="lg:col-span-5 flex items-center gap-5 rounded-lg border border-border bg-surface p-5">
-              <img
-                src="/bantler-brand-mark.jpg"
-                alt="Bantler Financial Systems Emblem"
-                className="h-20 w-20 sm:h-24 sm:w-24 rounded-md border border-border-strong object-cover shrink-0"
-              />
+            <div className="lg:col-span-5 flex items-center gap-5 rounded-lg border border-border bg-surface shadow-card p-5">
+              <BantlerMark className="h-20 w-20 sm:h-24 sm:w-24 shrink-0" />
               <div className="min-w-0 space-y-1.5">
                 <div className="text-xs font-semibold uppercase tracking-wider text-accent">
                   Bantler Financial Systems

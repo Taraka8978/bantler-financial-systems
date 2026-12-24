@@ -423,7 +423,7 @@ export function DashboardPage({
                 className={clsx(
                   'w-8 h-7 rounded-sm text-[10px] font-mono font-semibold transition-colors',
                   indicators.ema9
-                    ? 'bg-surface-elevated text-[#f59e0b] border border-[#f59e0b]/40'
+                    ? 'bg-sky-500/12 text-sky-600 dark:text-sky-300 border border-sky-500/40'
                     : 'text-ink-muted hover:text-ink-primary hover:bg-surface-elevated',
                 )}
               >
@@ -436,7 +436,7 @@ export function DashboardPage({
                 className={clsx(
                   'w-8 h-7 rounded-sm text-[10px] font-mono font-semibold transition-colors',
                   indicators.bollinger
-                    ? 'bg-surface-elevated text-[#38bdf8] border border-[#38bdf8]/40'
+                    ? 'bg-indigo-500/12 text-indigo-600 dark:text-indigo-300 border border-indigo-500/40'
                     : 'text-ink-muted hover:text-ink-primary hover:bg-surface-elevated',
                 )}
               >

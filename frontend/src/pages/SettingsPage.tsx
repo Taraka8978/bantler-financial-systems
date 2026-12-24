@@ -2,11 +2,13 @@ import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, ApiClientError } from '@/lib/apiClient';
 import { formatTimestamp } from '@/lib/format';
+import { useTheme } from '@/lib/theme';
 import type { UserAccount } from '@/types/api';
 import { Badge, simulatorStatusTone } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Input';
+import { ThemeSwitcher } from '@/components/ui/ThemeSwitcher';
 import { useToast } from '@/components/ui/ToastProvider';
 
 export function SettingsPage({
@@ -18,6 +20,7 @@ export function SettingsPage({
 }) {
   const queryClient = useQueryClient();
   const { pushToast } = useToast();
+  const { preference, resolvedTheme } = useTheme();
   const [fullName, setFullName] = useState(user.fullName);
 
   const simQuery = useQuery({
@@ -63,9 +66,22 @@ export function SettingsPage({
       <div>
         <h1 className="text-lg font-semibold tracking-tight">Account &amp; Platform Settings</h1>
         <p className="text-xs text-ink-secondary">
-          Manage your profile details and inspect simulation environment parameters.
+          Manage your profile details, theme appearance, and simulation environment parameters.
         </p>
       </div>
+
+      <Card title="Appearance & Theme" subtitle="Matches your system preference by default (Light White / Obsidian Dark)">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="text-xs text-ink-secondary">
+            Active mode:{' '}
+            <span className="font-semibold text-ink-primary capitalize">{preference}</span>
+            {preference === 'system' && (
+              <span className="text-ink-muted"> (currently {resolvedTheme})</span>
+            )}
+          </div>
+          <ThemeSwitcher />
+        </div>
+      </Card>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <Card title="Profile & Account">

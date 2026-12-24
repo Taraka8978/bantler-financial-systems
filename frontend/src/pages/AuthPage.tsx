@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { ErrorBanner } from '@/components/ui/FeedbackStates';
 import { BantlerLogo, BantlerMark } from '@/components/ui/BantlerLogo';
+import { ThemeSwitcher } from '@/components/ui/ThemeSwitcher';
 
 export function AuthPage({
   initialMode,
@@ -82,12 +83,15 @@ export function AuthPage({
             <ArrowLeft className="h-3.5 w-3.5" />
             Back to Bantler Overview
           </button>
-          <span className="text-[11px] font-mono text-ink-muted hidden sm:inline">
-            Simulated Paper-Trading Environment
-          </span>
+          <div className="flex items-center gap-3">
+            <span className="text-[11px] font-mono text-ink-muted hidden sm:inline">
+              Simulated Paper-Trading Environment
+            </span>
+            <ThemeSwitcher compact />
+          </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-12 rounded-lg border border-border-strong bg-surface overflow-hidden shadow-2xl">
+        <div className="grid grid-cols-1 md:grid-cols-12 rounded-lg border border-border-strong bg-surface overflow-hidden shadow-xl">
           {/* Left Architectural Brand Panel (Desktop/Tablet) */}
           <div className="hidden md:flex md:col-span-5 flex-col justify-between border-r border-border bg-canvas/60 p-7">
             <div className="space-y-6">

@@ -19,6 +19,7 @@ import type { Instrument, UserAccount } from '@/types/api';
 import { Button } from '@/components/ui/Button';
 import { Skeleton } from '@/components/ui/FeedbackStates';
 import { BantlerMark } from '@/components/ui/BantlerLogo';
+import { ThemeSwitcher } from '@/components/ui/ThemeSwitcher';
 import { SymbolSearchModal } from '@/components/trading/SymbolSearchModal';
 import { LandingPage } from '@/pages/LandingPage';
 import { AuthPage } from '@/pages/AuthPage';
@@ -259,7 +260,8 @@ export default function App() {
             </nav>
           </div>
 
-          <div className="flex items-center gap-2.5 shrink-0">
+          <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+            <ThemeSwitcher compact />
             <span className="hidden xl:inline-flex items-center gap-1.5 rounded-sm border border-border bg-canvas px-2 py-1 text-[11px] text-ink-secondary">
               <ShieldCheck className="h-3.5 w-3.5 text-accent" />
               Paper Trading

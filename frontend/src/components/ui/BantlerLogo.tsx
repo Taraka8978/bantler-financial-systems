@@ -23,22 +23,22 @@ export function BantlerMark({ className }: { className?: string }) {
           <stop offset="100%" stopColor="#14E88D" />
         </linearGradient>
       </defs>
-      {/* Dark obsidian badge */}
-      <rect x="2" y="2" width="60" height="60" rx="14" fill="#081120" stroke="#1E3250" strokeWidth="2" />
+      {/* Adaptive theme badge (White card in light mode, Deep Navy card in dark mode) */}
+      <rect x="2" y="2" width="60" height="60" rx="14" fill="var(--logo-bg)" stroke="var(--logo-border)" strokeWidth="2" />
 
-      {/* Crisp geometric B frame (upper stem & upper bowl, cleanly separated from chart arrows) */}
+      {/* Crisp geometric B frame */}
       <path
         d="M17 31.5V13.5H31.5C37.8 13.5 41.8 16.4 42.3 20.4"
-        stroke="#2B6FF7"
+        stroke="var(--logo-b-stroke)"
         strokeWidth="4.0"
         strokeLinecap="butt"
         strokeLinejoin="miter"
       />
 
-      {/* Lower B bowl (cleanly separated from center waist and bottom-left diagonal) */}
+      {/* Lower B bowl */}
       <path
         d="M42.3 32.8C45.7 35 47.4 38.2 47.4 42.0C47.4 47.5 43.0 51.2 35.4 51.2H24.2"
-        stroke="#2B6FF7"
+        stroke="var(--logo-b-stroke)"
         strokeWidth="4.0"
         strokeLinecap="butt"
         strokeLinejoin="round"

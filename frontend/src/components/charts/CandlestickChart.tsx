@@ -12,6 +12,7 @@ import { Camera, Crosshair, Maximize2 } from 'lucide-react';
 import type { Candle, SimulatorRunStatus } from '@/types/api';
 import { formatCompactNumber, formatPrice } from '@/lib/format';
 import { computeBollingerBands, computeEMA, computeSMA } from '@/lib/indicators';
+import { getChartPalette, useTheme } from '@/lib/theme';
 import { EmptyState, ErrorBanner, Skeleton } from '@/components/ui/FeedbackStates';
 import { clsx } from 'clsx';
 
@@ -98,6 +99,8 @@ export const CandlestickChart = forwardRef<
 
   const [hovered, setHovered] = useState<Candle | null>(null);
   const [chartReady, setChartReady] = useState(false);
+  const { resolvedTheme } = useTheme();
+  const palette = getChartPalette(resolvedTheme);
 
   const fitContent = () => {
     chartRef.current?.timeScale().fitContent();
@@ -123,29 +126,30 @@ export const CandlestickChart = forwardRef<
     if (!el) return;
 
     const initialWidth = el.clientWidth > 0 ? el.clientWidth : 640;
+    const initPalette = getChartPalette(resolvedTheme);
     const chart = createChart(el, {
       width: initialWidth,
       height,
       layout: {
-        background: { type: ColorType.Solid, color: '#0D1017' },
-        textColor: '#787B86',
+        background: { type: ColorType.Solid, color: initPalette.background },
+        textColor: initPalette.textColor,
         fontFamily: '"JetBrains Mono", ui-monospace, monospace',
         fontSize: 11,
       },
       grid: {
-        vertLines: { color: 'rgba(42, 46, 57, 0.55)' },
-        horzLines: { color: 'rgba(42, 46, 57, 0.55)' },
+        vertLines: { color: initPalette.grid },
+        horzLines: { color: initPalette.grid },
       },
       crosshair: {
         mode: magnetMode ? CrosshairMode.Magnet : CrosshairMode.Normal,
-        vertLine: { color: '#5D606B', labelBackgroundColor: '#1E222D' },
-        horzLine: { color: '#5D606B', labelBackgroundColor: '#1E222D' },
+        vertLine: { color: initPalette.crosshair, labelBackgroundColor: initPalette.labelBg },
+        horzLine: { color: initPalette.crosshair, labelBackgroundColor: initPalette.labelBg },
       },
       rightPriceScale: {
-        borderColor: '#2A2E39',
+        borderColor: initPalette.border,
       },
       timeScale: {
-        borderColor: '#2A2E39',
+        borderColor: initPalette.border,
         timeVisible: true,
         secondsVisible: false,
         fixLeftEdge: true,
@@ -160,20 +164,20 @@ export const CandlestickChart = forwardRef<
     };
 
     const candleSeries = chart.addCandlestickSeries({
-      upColor: chartStyle === 'hollow' ? 'transparent' : '#089981',
-      downColor: '#F23645',
-      borderUpColor: '#089981',
-      borderDownColor: '#F23645',
-      wickUpColor: '#089981',
-      wickDownColor: '#F23645',
+      upColor: chartStyle === 'hollow' ? 'transparent' : initPalette.up,
+      downColor: initPalette.down,
+      borderUpColor: initPalette.up,
+      borderDownColor: initPalette.down,
+      wickUpColor: initPalette.up,
+      wickDownColor: initPalette.down,
       visible: chartStyle !== 'area',
       priceFormat,
     });
 
     const areaSeries = chart.addAreaSeries({
-      lineColor: '#14B8A6',
-      topColor: 'rgba(20, 184, 166, 0.28)',
-      bottomColor: 'rgba(20, 184, 166, 0.02)',
+      lineColor: initPalette.accent,
+      topColor: initPalette.areaTop,
+      bottomColor: initPalette.areaBottom,
       lineWidth: 2,
       visible: chartStyle === 'area',
       priceFormat,
@@ -257,26 +261,54 @@ export const CandlestickChart = forwardRef<
     };
   }, [height, priceScale]);
 
-  // Apply crosshair magnet & series visibility without destroying chart instance
+  // Apply theme, crosshair magnet & series visibility without destroying chart instance
   useEffect(() => {
     const chart = chartRef.current;
     const candleSeries = candleSeriesRef.current;
     const areaSeries = areaSeriesRef.current;
+    const smaSeries = smaSeriesRef.current;
+    const emaSeries = emaSeriesRef.current;
+    const bbUpper = bbUpperRef.current;
+    const bbLower = bbLowerRef.current;
     if (!chart || !candleSeries || !areaSeries) return;
 
     chart.applyOptions({
+      layout: {
+        background: { type: ColorType.Solid, color: palette.background },
+        textColor: palette.textColor,
+      },
+      grid: {
+        vertLines: { color: palette.grid },
+        horzLines: { color: palette.grid },
+      },
+      rightPriceScale: { borderColor: palette.border },
+      timeScale: { borderColor: palette.border },
       crosshair: {
         mode: magnetMode ? CrosshairMode.Magnet : CrosshairMode.Normal,
+        vertLine: { color: palette.crosshair, labelBackgroundColor: palette.labelBg },
+        horzLine: { color: palette.crosshair, labelBackgroundColor: palette.labelBg },
       },
     });
     candleSeries.applyOptions({
       visible: chartStyle !== 'area',
-      upColor: chartStyle === 'hollow' ? 'transparent' : '#089981',
+      upColor: chartStyle === 'hollow' ? 'transparent' : palette.up,
+      downColor: palette.down,
+      borderUpColor: palette.up,
+      borderDownColor: palette.down,
+      wickUpColor: palette.up,
+      wickDownColor: palette.down,
     });
     areaSeries.applyOptions({
       visible: chartStyle === 'area',
+      lineColor: palette.accent,
+      topColor: palette.areaTop,
+      bottomColor: palette.areaBottom,
     });
-  }, [chartStyle, magnetMode, chartReady]);
+    smaSeries?.applyOptions({ color: palette.sma });
+    emaSeries?.applyOptions({ color: palette.ema });
+    bbUpper?.applyOptions({ color: palette.bb });
+    bbLower?.applyOptions({ color: palette.bb });
+  }, [chartStyle, magnetMode, chartReady, resolvedTheme]);
 
   // Sync OHLCV + indicators
   useEffect(() => {
@@ -328,7 +360,7 @@ export const CandlestickChart = forwardRef<
       sorted.map((c) => ({
         time: c.time as UTCTimestamp,
         value: c.volume,
-        color: c.close >= c.open ? 'rgba(8, 153, 129, 0.28)' : 'rgba(242, 54, 69, 0.28)',
+        color: c.close >= c.open ? palette.volumeUp : palette.volumeDown,
       })),
     );
 
@@ -439,7 +471,7 @@ export const CandlestickChart = forwardRef<
               className={clsx(
                 'px-2 py-0.5 rounded-sm text-[11px] font-mono border transition-colors',
                 indicators.ema9
-                  ? 'border-sky-400/50 bg-sky-400/15 text-sky-300'
+                  ? 'border-sky-500/40 bg-sky-500/12 text-sky-600 dark:text-sky-300'
                   : 'border-border bg-canvas text-ink-muted hover:text-ink-primary',
               )}
             >
@@ -451,7 +483,7 @@ export const CandlestickChart = forwardRef<
               className={clsx(
                 'px-2 py-0.5 rounded-sm text-[11px] font-mono border transition-colors',
                 indicators.bollinger
-                  ? 'border-indigo-400/50 bg-indigo-400/15 text-indigo-300'
+                  ? 'border-indigo-500/40 bg-indigo-500/12 text-indigo-600 dark:text-indigo-300'
                   : 'border-border bg-canvas text-ink-muted hover:text-ink-primary',
               )}
             >
@@ -518,8 +550,8 @@ export const CandlestickChart = forwardRef<
         </div>
         <div className="flex items-center gap-2 font-mono text-[10px] text-ink-muted">
           {indicators.sma20 && <span className="text-warn">SMA(20)</span>}
-          {indicators.ema9 && <span className="text-sky-300">EMA(9)</span>}
-          {indicators.bollinger && <span className="text-indigo-300">BB(20,2)</span>}
+          {indicators.ema9 && <span className="text-sky-600 dark:text-sky-300">EMA(9)</span>}
+          {indicators.bollinger && <span className="text-indigo-600 dark:text-indigo-300">BB(20,2)</span>}
         </div>
       </div>
 

@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { ColorType, createChart, type UTCTimestamp } from 'lightweight-charts';
 import type { Candle } from '@/types/api';
+import { getChartPalette, useTheme } from '@/lib/theme';
 import { Skeleton } from '@/components/ui/FeedbackStates';
 import { clsx } from 'clsx';
 
@@ -18,34 +19,36 @@ export function MiniMarketChart({
   height?: number;
 }) {
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const { resolvedTheme } = useTheme();
 
   useEffect(() => {
     const el = containerRef.current;
     if (!el || candles.length === 0) return;
 
-    const lineColor = positive ? '#10B981' : '#EF4444';
-    const topColor = positive ? 'rgba(16, 185, 129, 0.28)' : 'rgba(239, 68, 68, 0.26)';
-    const bottomColor = positive ? 'rgba(16, 185, 129, 0.01)' : 'rgba(239, 68, 68, 0.01)';
+    const palette = getChartPalette(resolvedTheme);
+    const lineColor = positive ? palette.up : palette.down;
+    const topColor = positive ? palette.volumeUp : palette.volumeDown;
+    const bottomColor = positive ? 'rgba(0, 156, 100, 0.01)' : 'rgba(225, 29, 72, 0.01)';
 
     const chart = createChart(el, {
       width: el.clientWidth > 0 ? el.clientWidth : 440,
       height,
       layout: {
-        background: { type: ColorType.Solid, color: '#0B0F14' },
-        textColor: '#7C8DA6',
+        background: { type: ColorType.Solid, color: palette.background },
+        textColor: palette.textColor,
         fontFamily: '"JetBrains Mono", ui-monospace, monospace',
         fontSize: 10,
       },
       grid: {
         vertLines: { visible: false },
-        horzLines: { color: 'rgba(148, 163, 184, 0.07)' },
+        horzLines: { color: palette.grid },
       },
       rightPriceScale: {
-        borderColor: '#1E293B',
+        borderColor: palette.border,
         scaleMargins: { top: 0.12, bottom: 0.1 },
       },
       timeScale: {
-        borderColor: '#1E293B',
+        borderColor: palette.border,
         timeVisible: true,
         secondsVisible: false,
       },
@@ -87,7 +90,7 @@ export function MiniMarketChart({
       observer.disconnect();
       chart.remove();
     };
-  }, [candles, positive, priceScale, height]);
+  }, [candles, positive, priceScale, height, resolvedTheme]);
 
   return (
     <div className="relative w-full overflow-hidden rounded-sm border border-border bg-canvas">

@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { ColorType, createChart, type UTCTimestamp } from 'lightweight-charts';
 import type { PortfolioSnapshot } from '@/types/api';
+import { getChartPalette, useTheme } from '@/lib/theme';
 import { EmptyState } from '@/components/ui/FeedbackStates';
 import { clsx } from 'clsx';
 
@@ -12,33 +13,35 @@ export function EquityCurveChart({
   height?: number;
 }) {
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const { resolvedTheme } = useTheme();
 
   useEffect(() => {
     const el = containerRef.current;
     if (!el || snapshots.length === 0) return;
 
+    const palette = getChartPalette(resolvedTheme);
     const initialWidth = el.clientWidth > 0 ? el.clientWidth : 520;
     const chart = createChart(el, {
       width: initialWidth,
       height,
       layout: {
-        background: { type: ColorType.Solid, color: '#0B0F14' },
-        textColor: '#94A3B8',
+        background: { type: ColorType.Solid, color: palette.background },
+        textColor: palette.textColor,
         fontFamily: '"JetBrains Mono", ui-monospace, monospace',
         fontSize: 11,
       },
       grid: {
-        vertLines: { color: 'rgba(148, 163, 184, 0.08)' },
-        horzLines: { color: 'rgba(148, 163, 184, 0.08)' },
+        vertLines: { color: palette.grid },
+        horzLines: { color: palette.grid },
       },
-      rightPriceScale: { borderColor: '#1E293B' },
-      timeScale: { borderColor: '#1E293B', timeVisible: true },
+      rightPriceScale: { borderColor: palette.border },
+      timeScale: { borderColor: palette.border, timeVisible: true },
     });
 
     const series = chart.addAreaSeries({
-      lineColor: '#14B8A6',
-      topColor: 'rgba(20, 184, 166, 0.28)',
-      bottomColor: 'rgba(20, 184, 166, 0.02)',
+      lineColor: palette.accent,
+      topColor: palette.areaTop,
+      bottomColor: palette.areaBottom,
       lineWidth: 2,
     });
 
@@ -67,7 +70,7 @@ export function EquityCurveChart({
       observer.disconnect();
       chart.remove();
     };
-  }, [snapshots, height]);
+  }, [snapshots, height, resolvedTheme]);
 
   return (
     <div className="relative">

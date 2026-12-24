@@ -19,7 +19,7 @@ export function Card({
   return (
     <section
       className={clsx(
-        'rounded-md border border-border bg-surface flex flex-col min-w-0',
+        'rounded-md border border-border bg-surface shadow-card flex flex-col min-w-0',
         className,
       )}
     >

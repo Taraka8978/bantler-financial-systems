@@ -1,6 +1,7 @@
 import type { Config } from 'tailwindcss';
 
 const config: Config = {
+  darkMode: 'class',
   content: ['./index.html', './src/**/*.{ts,tsx}'],
   theme: {
     extend: {
@@ -24,6 +25,7 @@ const config: Config = {
           DEFAULT: 'var(--accent-primary)',
           hover: 'var(--accent-hover)',
           soft: 'var(--accent-soft)',
+          ink: 'var(--text-on-accent)',
         },
         gain: {
           DEFAULT: 'var(--semantic-gain)',
@@ -39,13 +41,17 @@ const config: Config = {
         },
       },
       fontFamily: {
-        sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif'],
+        sans: ['"Inter"', '"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif'],
+        display: ['"Plus Jakarta Sans"', '"Inter"', 'system-ui', '-apple-system', 'sans-serif'],
         mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
       },
+      boxShadow: {
+        card: 'var(--shadow-card)',
+      },
       borderRadius: {
-        sm: '4px',
+        sm: '5px',
         md: '8px',
-        lg: '10px',
+        lg: '12px',
       },
     },
   },

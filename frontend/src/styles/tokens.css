@@ -1,31 +1,85 @@
 :root {
-  /* Core TradingView-inspired obsidian slate surfaces */
-  --bg-canvas: #0d1017;
-  --bg-surface: #131722;
-  --bg-elevated: #1e222d;
-  --bg-muted: #262b38;
+  /* Institutional White & Crisp Slate (System Light Default) */
+  --bg-canvas: #f4f6fa;
+  --bg-surface: #ffffff;
+  --bg-elevated: #eef2f7;
+  --bg-muted: #e2e8f0;
 
   /* Crisp hairline borders */
-  --border-subtle: #2a2e39;
-  --border-strong: #363a45;
+  --border-subtle: #e2e8f0;
+  --border-strong: #cbd5e1;
+
+  /* High-contrast fintech typography */
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+
+  /* Primary accent (Bantler institutional emerald-teal) */
+  --accent-primary: #0d9488;
+  --accent-hover: #0f766e;
+  --accent-soft: rgba(13, 148, 136, 0.11);
+  --text-on-accent: #ffffff;
+
+  /* Semantic market states */
+  --semantic-gain: #009c64;
+  --semantic-gain-soft: rgba(0, 156, 100, 0.10);
+  --semantic-loss: #e11d48;
+  --semantic-loss-soft: rgba(225, 29, 72, 0.10);
+  --semantic-warn: #d97706;
+  --semantic-warn-soft: rgba(217, 119, 6, 0.12);
+
+  /* Brand logo adaptive tokens (matches White Corporate Identity card) */
+  --logo-bg: #ffffff;
+  --logo-border: #cbd5e1;
+  --logo-b-stroke: #0b1528;
+
+  /* Chart tokens */
+  --chart-grid: rgba(15, 23, 42, 0.06);
+  --chart-crosshair: #94a3b8;
+  --chart-up: #009c64;
+  --chart-down: #e11d48;
+
+  /* Elevation & focus */
+  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.05), 0 1px 3px rgba(15, 23, 42, 0.03);
+  --duration-fast: 120ms;
+  --duration-normal: 180ms;
+  --focus-ring: 0 0 0 2px rgba(13, 148, 136, 0.35);
+}
+
+:root[data-theme='dark'] {
+  /* TradingView-inspired Obsidian Black / Deep Ink (System Dark Default) */
+  --bg-canvas: #090d14;
+  --bg-surface: #111622;
+  --bg-elevated: #1a202e;
+  --bg-muted: #242b3c;
+
+  /* Crisp dark hairline borders */
+  --border-subtle: #222938;
+  --border-strong: #323b4e;
 
   /* Typography */
   --text-primary: #f1f5f9;
-  --text-secondary: #b2b5be;
-  --text-muted: #787b86;
+  --text-secondary: #b2b8c4;
+  --text-muted: #7c879c;
 
-  /* Primary accent (Bantler institutional teal) */
+  /* Primary accent */
   --accent-primary: #14b8a6;
   --accent-hover: #0d9488;
-  --accent-soft: rgba(20, 184, 166, 0.15);
+  --accent-soft: rgba(20, 184, 166, 0.16);
+  --text-on-accent: #041311;
 
   /* Semantic market states */
-  --semantic-gain: #089981;
-  --semantic-gain-soft: rgba(8, 153, 129, 0.16);
+  --semantic-gain: #078772;
+  --semantic-gain-soft: rgba(7, 135, 114, 0.18);
   --semantic-loss: #f23645;
   --semantic-loss-soft: rgba(242, 54, 69, 0.16);
   --semantic-warn: #f59e0b;
   --semantic-warn-soft: rgba(245, 158, 11, 0.15);
+
+  /* Brand logo adaptive tokens (matches Dark Corporate Identity card) */
+  --logo-bg: #081120;
+  --logo-border: #1e3250;
+  --logo-b-stroke: #2b6ff7;
 
   /* Chart tokens */
   --chart-grid: rgba(42, 46, 57, 0.55);
@@ -33,8 +87,7 @@
   --chart-up: #089981;
   --chart-down: #f23645;
 
-  /* Motion & focus */
-  --duration-fast: 120ms;
-  --duration-normal: 180ms;
+  /* Elevation & focus */
+  --shadow-card: none;
   --focus-ring: 0 0 0 2px rgba(20, 184, 166, 0.45);
 }
