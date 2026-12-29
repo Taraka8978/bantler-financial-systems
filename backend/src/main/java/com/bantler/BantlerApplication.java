@@ -12,3 +12,4 @@ public class BantlerApplication {
         SpringApplication.run(BantlerApplication.class, args);
     }
 }
+
