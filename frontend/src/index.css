@@ -13,7 +13,6 @@
     font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
     text-rendering: optimizeLegibility;
     scroll-behavior: smooth;
-    transition: background-color 150ms ease, color 150ms ease;
   }
 
   h1,

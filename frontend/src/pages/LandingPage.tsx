@@ -2,7 +2,9 @@ import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import {
   Activity,
+  ArrowDownRight,
   ArrowRight,
+  ArrowUpRight,
   BarChart3,
   BookOpen,
   CheckCircle2,
@@ -16,8 +18,9 @@ import {
 import { clsx } from 'clsx';
 import { api } from '@/lib/apiClient';
 import { formatCompactNumber, formatPrice, formatSignedPct } from '@/lib/format';
+import type { FlowSignal } from '@/types/api';
 import { Button } from '@/components/ui/Button';
-import { Badge, simulatorStatusTone } from '@/components/ui/Badge';
+import { Badge, simulatorStatusTone, type BadgeTone } from '@/components/ui/Badge';
 import { BantlerLogo, BantlerMark } from '@/components/ui/BantlerLogo';
 import { ThemeSwitcher } from '@/components/ui/ThemeSwitcher';
 import { PriceChange } from '@/components/ui/PriceChange';
@@ -27,11 +30,26 @@ import { SymbolSearchModal } from '@/components/trading/SymbolSearchModal';
 type ShowcaseTab = 'markets' | 'matching' | 'portfolio' | 'insights';
 
 const SHOWCASE_TABS: Array<{ id: ShowcaseTab; label: string; icon: typeof Compass }> = [
-  { id: 'markets', label: 'Market Screener', icon: Compass },
+  { id: 'markets', label: 'Screener & Money Flow', icon: Compass },
   { id: 'matching', label: 'Bantler Core Engine', icon: Cpu },
   { id: 'portfolio', label: 'Portfolio & Ledger', icon: BookOpen },
   { id: 'insights', label: 'Bantler Insights', icon: BarChart3 },
 ];
+
+function flowBadge(signal: FlowSignal): { label: string; tone: BadgeTone } {
+  switch (signal) {
+    case 'ACCUMULATION':
+      return { label: 'Accumulation', tone: 'gain' };
+    case 'BID_PRESSURE':
+      return { label: 'Bid Pressure', tone: 'gain' };
+    case 'DISTRIBUTION':
+      return { label: 'Distribution', tone: 'loss' };
+    case 'ASK_PRESSURE':
+      return { label: 'Ask Pressure', tone: 'loss' };
+    default:
+      return { label: 'Balanced', tone: 'neutral' };
+  }
+}
 
 export function LandingPage({
   isAuthenticated,
@@ -50,47 +68,68 @@ export function LandingPage({
   const instrumentsQuery = useQuery({
     queryKey: ['public-instruments'],
     queryFn: () => api.listInstruments(),
-    refetchInterval: 5000,
+    refetchInterval: 4000,
+  });
+
+  const flowQuery = useQuery({
+    queryKey: ['public-market-flow'],
+    queryFn: () => api.getMarketFlow(),
+    refetchInterval: 4000,
   });
 
   const simQuery = useQuery({
     queryKey: ['simulator-status'],
     queryFn: () => api.getSimulatorStatus(),
-    refetchInterval: 5000,
+    refetchInterval: 4000,
   });
 
   const bookQuery = useQuery({
     queryKey: ['public-orderbook', previewSymbol],
     queryFn: () => api.getOrderBook(previewSymbol, 6),
-    refetchInterval: 5000,
+    refetchInterval: 4000,
   });
 
   const candlesQuery = useQuery({
     queryKey: ['public-candles', previewSymbol, previewTimeframe],
     queryFn: () => api.getCandles(previewSymbol, previewTimeframe),
-    refetchInterval: 5000,
+    refetchInterval: 4000,
   });
 
   const instruments = instrumentsQuery.data ?? [];
   const activeInstrument =
     instruments.find((i) => i.symbol === previewSymbol) ?? instruments[0];
+  const flowRows = flowQuery.data?.instruments ?? [];
+  const activeFlow = flowRows.find((f) => f.symbol === (activeInstrument?.symbol ?? previewSymbol));
+  const sectorSummaries = flowQuery.data?.sectors ?? [];
+
+  const bidImb = activeFlow?.bookImbalancePct ?? 0;
+  const bidRatioPct = Math.min(92, Math.max(8, Math.round((bidImb + 100) / 2)));
 
   return (
     <div className="min-h-screen bg-canvas text-ink-primary flex flex-col">
-      {/* TradingView-style Sleek Top Bar */}
+      {/* TradingView-style Clean Single-Row Navigation Header */}
       <header className="border-b border-border bg-surface sticky top-0 z-30">
-        <div className="max-w-7xl mx-auto px-3 sm:px-6 h-13 py-2 flex items-center justify-between gap-2 sm:gap-4">
-          <BantlerLogo
-            title="Bantler Financial Systems"
-            subtitle="Where Markets Meet Intelligence"
-            size="md"
-          />
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 h-14 flex items-center justify-between gap-2 sm:gap-4">
+          <div className="flex items-center gap-5 min-w-0">
+            <BantlerLogo
+              title="Bantler Financial Systems"
+              subtitle="Where Markets Meet Intelligence"
+              size="md"
+            />
 
-          <div className="hidden lg:flex items-center gap-5 text-xs font-medium text-ink-secondary">
+            <nav className="hidden lg:flex items-center gap-5 text-xs font-medium text-ink-secondary" aria-label="Landing navigation">
+              <a href="#superchart" className="hover:text-ink-primary transition-colors">Supercharts</a>
+              <a href="#platform" className="hover:text-ink-primary transition-colors">Screener &amp; Flow</a>
+              <a href="#methodology" className="hover:text-ink-primary transition-colors">Core Engine</a>
+              <a href="#roadmap" className="hover:text-ink-primary transition-colors">Suite</a>
+            </nav>
+          </div>
+
+          <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
             <button
               type="button"
               onClick={() => setSearchOpen(true)}
-              className="inline-flex items-center gap-2 rounded-full border border-border-strong bg-canvas px-3.5 py-1.5 text-xs text-ink-secondary hover:border-accent hover:text-ink-primary transition-colors w-56 justify-between"
+              className="hidden md:inline-flex items-center gap-2 rounded-full border border-border-strong bg-canvas px-3.5 py-1.5 text-xs text-ink-secondary hover:border-accent hover:text-ink-primary transition-colors w-44 xl:w-56 justify-between"
             >
               <span className="inline-flex items-center gap-1.5 truncate">
                 <Search className="h-3.5 w-3.5 text-ink-muted shrink-0" />
@@ -98,14 +137,9 @@ export function LandingPage({
               </span>
               <span className="font-mono text-[10px] text-ink-muted">Ctrl K</span>
             </button>
-            <a href="#superchart" className="hover:text-ink-primary transition-colors">Superchart</a>
-            <a href="#platform" className="hover:text-ink-primary transition-colors">Screener &amp; Core</a>
-            <a href="#methodology" className="hover:text-ink-primary transition-colors">Security</a>
-            <a href="#roadmap" className="hover:text-ink-primary transition-colors">Roadmap</a>
-          </div>
 
-          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <ThemeSwitcher compact />
+
             {isAuthenticated ? (
               <Button size="sm" onClick={onNavigateApp}>
                 Open Terminal
@@ -123,7 +157,7 @@ export function LandingPage({
                 </Button>
                 <Button
                   size="sm"
-                  className="px-2.5 sm:px-3.5"
+                  className="px-2.5 sm:px-4 rounded-full"
                   onClick={() => onNavigateAuth('register')}
                 >
                   <span className="sm:hidden">Start</span>
@@ -135,27 +169,73 @@ export function LandingPage({
         </div>
       </header>
 
-      {/* Disclaimer Strip */}
-      <div className="border-b border-border bg-surface-elevated/60 px-3 sm:px-4 py-1.5 text-center text-[11px] text-ink-secondary">
-        <span className="inline-flex items-center gap-1.5">
-          <ShieldCheck className="h-3.5 w-3.5 text-accent shrink-0" />
-          <span>
-            <strong>Simulated Paper-Trading Environment:</strong> All instruments, quotes, order books, and executions are synthetic. Bantler does not execute real trades or manage real funds.
-          </span>
-        </span>
-      </div>
+      <main className="flex-1">
+        {/* TradingView-Inspired Hero with Subtle Editorial Depth */}
+        <section className="relative overflow-hidden border-b border-border/60">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 -top-24 h-80 opacity-40 dark:opacity-30"
+            style={{
+              background:
+                'radial-gradient(ellipse 65% 55% at 50% 0%, var(--accent-soft), transparent 72%)',
+            }}
+          />
 
-      {/* Live Synthetic Ticker Strip */}
-      <div className="border-b border-border bg-surface/50">
-        <div className="max-w-7xl mx-auto px-3 sm:px-6 py-2 flex items-center gap-1.5 overflow-x-auto">
-          <span className="text-[10px] font-semibold uppercase tracking-wider text-ink-muted shrink-0 pr-2 border-r border-border hidden xl:inline">
-            Feed
-          </span>
-          {instruments.length === 0 ? (
-            <span className="text-xs text-ink-muted">Connecting to Bantler Core simulated market feed...</span>
-          ) : (
-            <div className="flex items-center gap-1.5 min-w-0">
-              {instruments.map((inst) => {
+          <div className="relative max-w-5xl mx-auto px-4 sm:px-6 pt-10 pb-8 text-center space-y-5">
+            <h1 className="font-display text-4xl sm:text-6xl lg:text-[66px] font-extrabold tracking-[-0.025em] leading-[1.03] text-ink-primary">
+              Look first
+              <br />
+              Then simulate.
+            </h1>
+
+            <p className="text-sm sm:text-lg text-ink-secondary max-w-2xl mx-auto leading-relaxed">
+              The institutional charting and paper-trading workspace built on live Supercharts, Phoenix-style money flow scanners, and deterministic FIFO order matching.
+            </p>
+
+            {/* Centered Search Bar + Primary CTA (TradingView Hero Signature) */}
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-1 max-w-2xl mx-auto">
+              <button
+                type="button"
+                onClick={() => setSearchOpen(true)}
+                className="w-full sm:w-80 h-11 rounded-full border border-border-strong bg-surface shadow-card px-4 inline-flex items-center justify-between text-sm text-ink-secondary hover:border-accent hover:text-ink-primary transition-colors"
+              >
+                <span className="inline-flex items-center gap-2.5 truncate">
+                  <Search className="h-4 w-4 text-accent shrink-0" />
+                  <span>Search synthetic tickers...</span>
+                </span>
+                <span className="font-mono text-[11px] text-ink-muted hidden sm:inline">BTLX, NVRX</span>
+              </button>
+
+              {isAuthenticated ? (
+                <Button size="lg" className="w-full sm:w-auto rounded-full px-6 h-11" onClick={onNavigateApp}>
+                  Open Superchart Terminal
+                  <ArrowRight className="h-4 w-4" />
+                </Button>
+              ) : (
+                <Button size="lg" className="w-full sm:w-auto rounded-full px-6 h-11" onClick={() => onNavigateAuth('register')}>
+                  Create Paper Account
+                  <ArrowRight className="h-4 w-4" />
+                </Button>
+              )}
+            </div>
+
+            <div className="inline-flex items-center gap-2 rounded-full border border-border bg-surface/90 shadow-card px-3.5 py-1.5 text-[11px] text-ink-secondary">
+              <ShieldCheck className="h-3.5 w-3.5 text-accent shrink-0" />
+              <span>
+                <strong>Simulated Paper-Trading Environment:</strong> Synthetic quotes, deterministic fills &amp; $100,000.00 virtual capital.
+              </span>
+            </div>
+          </div>
+        </section>
+
+        {/* Full-Width TradingView "Where Markets Speak" Interactive Superchart Showcase */}
+        <section id="superchart" className="max-w-7xl mx-auto px-4 sm:px-6 pt-8 pb-12 space-y-4">
+          {/* Instrument Selector Strip (TradingView Market Summary Tabs) */}
+          <div className="flex items-center gap-2 overflow-x-auto pb-1">
+            {instruments.length === 0 ? (
+              <span className="text-xs text-ink-muted">Connecting to Bantler Core simulated market feed...</span>
+            ) : (
+              instruments.map((inst) => {
                 const selected = inst.symbol === previewSymbol;
                 const up = inst.changePct >= 0;
                 return (
@@ -164,72 +244,34 @@ export function LandingPage({
                     type="button"
                     onClick={() => setPreviewSymbol(inst.symbol)}
                     className={clsx(
-                      'shrink-0 inline-flex items-center gap-1.5 rounded-sm border px-2 py-1 text-[11px] transition-colors',
+                      'shrink-0 flex-1 rounded-md border px-3 py-2 text-left transition-all min-w-[144px]',
                       selected
-                        ? 'border-accent bg-accent-soft text-ink-primary'
-                        : 'border-border bg-canvas/70 text-ink-secondary hover:border-border-strong hover:text-ink-primary',
+                        ? 'border-accent bg-surface shadow-card ring-1 ring-accent/30'
+                        : 'border-border bg-surface/70 hover:border-border-strong hover:bg-surface',
                     )}
                   >
-                    <span className="font-mono font-semibold">{inst.symbol}</span>
-                    <span className="font-mono tabular-nums text-ink-primary">
-                      {formatPrice(inst.lastPrice, inst.priceScale)}
-                    </span>
-                    <span className={clsx('font-mono tabular-nums', up ? 'text-gain' : 'text-loss')}>
-                      {formatSignedPct(inst.changePct)}
-                    </span>
+                    <div className="flex items-center justify-between gap-2 text-xs">
+                      <span className="font-mono font-bold text-ink-primary">{inst.symbol}</span>
+                      <span className={clsx('font-mono tabular-nums font-medium text-[11px]', up ? 'text-gain' : 'text-loss')}>
+                        {formatSignedPct(inst.changePct)}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between gap-2 mt-1">
+                      <span className="font-mono tabular-nums text-xs font-semibold text-ink-primary">
+                        {formatPrice(inst.lastPrice, inst.priceScale)}
+                      </span>
+                      <span className="text-[10px] text-ink-muted truncate max-w-[84px]">{inst.sector}</span>
+                    </div>
                   </button>
                 );
-              })}
-            </div>
-          )}
-        </div>
-      </div>
-
-      <main className="flex-1">
-        {/* Centered Editorial Hero ("Look first / Then simulate") */}
-        <section className="max-w-7xl mx-auto px-4 sm:px-6 pt-6 pb-5 text-center space-y-4">
-          <div className="inline-flex items-center gap-2 rounded-full border border-border bg-surface px-3.5 py-1 text-[11px] font-medium text-ink-secondary">
-            <span className="h-1.5 w-1.5 rounded-full bg-accent animate-pulse" />
-            Bantler Markets • Interactive Supercharts &amp; FIFO Order Matching
-          </div>
-
-          <h1 className="text-3xl sm:text-5xl lg:text-[54px] font-bold tracking-tight leading-[1.08] max-w-3xl mx-auto">
-            Look first. Then simulate.
-          </h1>
-
-          <p className="text-sm sm:text-base text-ink-secondary max-w-2xl mx-auto leading-relaxed">
-            Analyze synthetic markets with live candlestick charts and technical indicators, route orders through Bantler Core&apos;s deterministic matching engine, and track every execution in an append-only ledger.
-          </p>
-
-          <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
-            {isAuthenticated ? (
-              <Button size="lg" onClick={onNavigateApp}>
-                Open Superchart Terminal
-                <ArrowRight className="h-4 w-4" />
-              </Button>
-            ) : (
-              <>
-                <Button size="lg" onClick={() => onNavigateAuth('register')}>
-                  Create Paper Account
-                  <ArrowRight className="h-4 w-4" />
-                </Button>
-                <Button variant="secondary" size="lg" onClick={() => onNavigateAuth('login')}>
-                  Sign In to Workspace
-                </Button>
-              </>
+              })
             )}
-            <Button variant="ghost" size="lg" onClick={() => setSearchOpen(true)}>
-              <Search className="h-4 w-4" />
-              Search Markets
-            </Button>
           </div>
-        </section>
 
-        {/* Full-Width Interactive Superchart Showcase */}
-        <section id="superchart" className="max-w-7xl mx-auto px-4 sm:px-6 pb-12">
-          <div className="rounded-lg border border-border-strong bg-surface overflow-hidden shadow-2xl">
-            {/* Showcase Header */}
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-2.5 bg-surface-elevated">
+          {/* Interactive Superchart + Live Order Flow Container */}
+          <div className="rounded-lg border border-border-strong bg-surface overflow-hidden shadow-card">
+            {/* Showcase Telemetry Header */}
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-2.5 bg-surface-elevated/60">
               <div className="flex flex-wrap items-center gap-3 min-w-0">
                 <button
                   type="button"
@@ -240,7 +282,7 @@ export function LandingPage({
                   <Search className="h-3 w-3 text-ink-muted" />
                 </button>
                 <div className="min-w-0">
-                  <span className="text-xs font-medium text-ink-primary truncate">
+                  <span className="text-xs font-semibold text-ink-primary truncate">
                     {activeInstrument?.name ?? 'Loading instrument...'}
                   </span>
                   <span className="hidden sm:inline text-[11px] text-ink-muted ml-2">
@@ -263,6 +305,11 @@ export function LandingPage({
                     />
                   </div>
                 )}
+                {activeFlow && (
+                  <Badge tone={flowBadge(activeFlow.flowSignal).tone}>
+                    MFI {activeFlow.moneyFlowIndex.toFixed(0)} • {flowBadge(activeFlow.flowSignal).label}
+                  </Badge>
+                )}
                 {simQuery.data && (
                   <Badge tone={simulatorStatusTone(simQuery.data.status)}>
                     Sim {simQuery.data.status} • Tick #{simQuery.data.tickCount}
@@ -271,7 +318,7 @@ export function LandingPage({
               </div>
             </div>
 
-            {/* Chart + Live Order Book Split */}
+            {/* Chart + Live Order Book & Money Flow Split */}
             <div className="grid grid-cols-1 lg:grid-cols-12">
               <div className="lg:col-span-9 border-b lg:border-b-0 lg:border-r border-border">
                 <CandlestickChart
@@ -282,7 +329,7 @@ export function LandingPage({
                   onTimeframeChange={setPreviewTimeframe}
                   simulatorStatus={simQuery.data?.status}
                   loading={candlesQuery.isLoading}
-                  height={310}
+                  height={370}
                 />
               </div>
 
@@ -290,11 +337,24 @@ export function LandingPage({
                 <div className="space-y-3">
                   <div className="flex items-center justify-between text-xs">
                     <span className="font-semibold uppercase tracking-wider text-ink-secondary">
-                      Live Depth
+                      Live Depth &amp; Flow
                     </span>
                     <span className="font-mono text-[11px] text-ink-muted">
                       Spread {bookQuery.data?.spread != null ? formatPrice(bookQuery.data.spread, 2) : '—'}
                     </span>
+                  </div>
+
+                  {/* Bid / Ask Book Imbalance Bar */}
+                  <div className="space-y-1">
+                    <div className="flex items-center justify-between text-[10px] font-mono">
+                      <span className="text-gain font-semibold">Bids {bidRatioPct}%</span>
+                      <span className="text-ink-muted">Imbalance</span>
+                      <span className="text-loss font-semibold">Asks {100 - bidRatioPct}%</span>
+                    </div>
+                    <div className="h-1.5 w-full rounded-full overflow-hidden flex bg-surface-elevated">
+                      <div className="bg-gain transition-all duration-300" style={{ width: `${bidRatioPct}%` }} />
+                      <div className="bg-loss transition-all duration-300" style={{ width: `${100 - bidRatioPct}%` }} />
+                    </div>
                   </div>
 
                   <div className="space-y-1 font-mono tabular-nums text-xs">
@@ -327,6 +387,19 @@ export function LandingPage({
 
                 <div className="space-y-2 border-t border-border pt-3">
                   <div className="flex items-center justify-between text-[11px] text-ink-muted">
+                    <span>Net Session Flow</span>
+                    <span
+                      className={clsx(
+                        'font-mono font-semibold',
+                        (activeFlow?.netMoneyFlowNotional ?? 0) >= 0 ? 'text-gain' : 'text-loss',
+                      )}
+                    >
+                      {activeFlow
+                        ? `${activeFlow.netMoneyFlowNotional >= 0 ? '+' : ''}${formatCompactNumber(activeFlow.netMoneyFlowNotional)}`
+                        : '—'}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between text-[11px] text-ink-muted">
                     <span>Starting Paper Cash</span>
                     <span className="font-mono text-ink-primary font-semibold">$100,000.00</span>
                   </div>
@@ -344,16 +417,16 @@ export function LandingPage({
           </div>
         </section>
 
-        {/* Interactive Market Summary & Platform Tour */}
-        <section id="platform" className="border-t border-border bg-surface/40">
+        {/* Live Market Screener, Capital Flow & Platform Architecture */}
+        <section id="platform" className="border-t border-border bg-surface/50">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 space-y-6">
             <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
               <div className="min-w-0">
-                <h2 className="text-xl sm:text-2xl font-semibold tracking-tight">
-                  Engineered as a cohesive financial platform
+                <h2 className="text-2xl sm:text-3xl font-bold tracking-tight">
+                  Engineered for live money flow &amp; precision execution
                 </h2>
                 <p className="text-xs sm:text-sm text-ink-secondary mt-1 max-w-xl">
-                  Every price tick, book level, order execution, and P&amp;L calculation runs against authoritative backend persistence—never frontend approximations.
+                  Scan live order-book imbalance, sector capital rotation, MFI-14 momentum, and deterministic Bantler Core order matching in real time.
                 </p>
               </div>
               <div className="flex flex-wrap lg:flex-nowrap shrink-0 gap-1.5" role="tablist" aria-label="Platform capabilities">
@@ -383,58 +456,111 @@ export function LandingPage({
             </div>
 
             {activeTab === 'markets' && (
-              <div className="rounded-md border border-border bg-surface overflow-hidden">
-                <div className="px-4 py-3 border-b border-border flex flex-wrap items-center justify-between gap-2 text-xs">
-                  <span className="font-semibold text-ink-primary">
-                    Simulated Market Screener (8 Synthetic Instruments)
-                  </span>
-                  <span className="text-ink-muted">Click any row to load into Superchart above</span>
-                </div>
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left text-xs">
-                    <thead className="border-b border-border bg-canvas/60 text-[11px] uppercase tracking-wider text-ink-muted">
-                      <tr>
-                        <th className="px-4 py-2.5 font-medium">Instrument</th>
-                        <th className="px-4 py-2.5 font-medium">Sector</th>
-                        <th className="px-4 py-2.5 font-medium text-right">Last Price</th>
-                        <th className="px-4 py-2.5 font-medium text-right">Session Move</th>
-                        <th className="px-4 py-2.5 font-medium text-right">24h Vol</th>
-                        <th className="px-4 py-2.5 font-medium text-right">Spread</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-border/50">
-                      {instruments.map((inst) => (
-                        <tr
-                          key={inst.symbol}
-                          onClick={() => setPreviewSymbol(inst.symbol)}
-                          className="hover:bg-surface-elevated/40 cursor-pointer transition-colors"
+              <div className="space-y-4">
+                {/* Live Sector Capital Flow Strip */}
+                {sectorSummaries.length > 0 && (
+                  <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2.5">
+                    {sectorSummaries.map((sec) => {
+                      const pos = sec.netMoneyFlowNotional >= 0;
+                      return (
+                        <button
+                          key={sec.sector}
+                          type="button"
+                          onClick={() => setPreviewSymbol(sec.leaderSymbol)}
+                          className="rounded-md border border-border bg-surface shadow-card px-3 py-2 text-left hover:border-accent transition-colors"
                         >
-                          <td className="px-4 py-2.5">
-                            <span className="font-mono font-semibold text-ink-primary">{inst.symbol}</span>
-                            <span className="text-ink-muted ml-2 hidden sm:inline">{inst.name}</span>
-                          </td>
-                          <td className="px-4 py-2.5 text-ink-secondary">{inst.sector}</td>
-                          <td className="px-4 py-2.5 font-mono tabular-nums text-right font-medium">
-                            {formatPrice(inst.lastPrice, inst.priceScale)}
-                          </td>
-                          <td className="px-4 py-2.5 text-right">
-                            <PriceChange
-                              change={inst.change}
-                              changePct={inst.changePct}
-                              priceScale={inst.priceScale}
-                              compact
-                            />
-                          </td>
-                          <td className="px-4 py-2.5 font-mono tabular-nums text-right text-ink-secondary">
-                            {formatCompactNumber(inst.volume24h)}
-                          </td>
-                          <td className="px-4 py-2.5 font-mono tabular-nums text-right text-ink-muted">
-                            {inst.baseSpreadBps.toFixed(1)} bps
-                          </td>
+                          <div className="flex items-center justify-between gap-1 text-[11px] font-semibold text-ink-primary">
+                            <span className="truncate">{sec.sector}</span>
+                            {pos ? (
+                              <ArrowUpRight className="h-3 w-3 text-gain shrink-0" />
+                            ) : (
+                              <ArrowDownRight className="h-3 w-3 text-loss shrink-0" />
+                            )}
+                          </div>
+                          <div className={clsx('font-mono tabular-nums text-xs font-semibold mt-0.5', pos ? 'text-gain' : 'text-loss')}>
+                            {formatCompactNumber(sec.netMoneyFlowNotional)}
+                          </div>
+                          <div className="text-[10px] font-mono text-ink-muted mt-0.5">
+                            Lead: {sec.leaderSymbol}
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+
+                <div className="rounded-md border border-border bg-surface shadow-card overflow-hidden">
+                  <div className="px-4 py-3 border-b border-border flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <span className="font-semibold text-ink-primary">
+                      Phoenix-Style Live Money Flow Screener (8 Synthetic Instruments)
+                    </span>
+                    <span className="text-ink-muted">Click any instrument row to chart above</span>
+                  </div>
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-left text-xs">
+                      <thead className="border-b border-border bg-canvas/60 text-[11px] uppercase tracking-wider text-ink-muted">
+                        <tr>
+                          <th className="px-4 py-2.5 font-medium">Instrument</th>
+                          <th className="px-4 py-2.5 font-medium">Sector</th>
+                          <th className="px-4 py-2.5 font-medium text-right">Last Price</th>
+                          <th className="px-4 py-2.5 font-medium text-right">Session Move</th>
+                          <th className="px-4 py-2.5 font-medium text-right">Book Imbalance</th>
+                          <th className="px-4 py-2.5 font-medium text-right">MFI (14)</th>
+                          <th className="px-4 py-2.5 font-medium text-right">Net Flow / Signal</th>
                         </tr>
-                      ))}
-                    </tbody>
-                  </table>
+                      </thead>
+                      <tbody className="divide-y divide-border/50">
+                        {(flowRows.length > 0 ? flowRows : instruments.map((inst) => ({
+                          ...inst,
+                          bookImbalancePct: 0,
+                          moneyFlowIndex: 50,
+                          netMoneyFlowNotional: 0,
+                          flowSignal: 'BALANCED' as FlowSignal,
+                        }))).map((inst) => {
+                          const sig = flowBadge(inst.flowSignal);
+                          return (
+                            <tr
+                              key={inst.symbol}
+                              onClick={() => setPreviewSymbol(inst.symbol)}
+                              className={clsx(
+                                'cursor-pointer transition-colors',
+                                inst.symbol === previewSymbol ? 'bg-accent-soft/70' : 'hover:bg-surface-elevated/40',
+                              )}
+                            >
+                              <td className="px-4 py-2.5">
+                                <span className="font-mono font-semibold text-ink-primary">{inst.symbol}</span>
+                                <span className="text-ink-muted ml-2 hidden sm:inline">{inst.name}</span>
+                              </td>
+                              <td className="px-4 py-2.5 text-ink-secondary">{inst.sector}</td>
+                              <td className="px-4 py-2.5 font-mono tabular-nums text-right font-medium">
+                                {formatPrice(inst.lastPrice, inst.priceScale)}
+                              </td>
+                              <td className="px-4 py-2.5 text-right">
+                                <PriceChange
+                                  change={inst.change}
+                                  changePct={inst.changePct}
+                                  priceScale={inst.priceScale}
+                                  compact
+                                />
+                              </td>
+                              <td className="px-4 py-2.5 font-mono tabular-nums text-right">
+                                <span className={inst.bookImbalancePct >= 0 ? 'text-gain font-semibold' : 'text-loss font-semibold'}>
+                                  {inst.bookImbalancePct >= 0 ? '+' : ''}
+                                  {inst.bookImbalancePct.toFixed(1)}%
+                                </span>
+                              </td>
+                              <td className="px-4 py-2.5 font-mono tabular-nums text-right">
+                                {inst.moneyFlowIndex.toFixed(1)}
+                              </td>
+                              <td className="px-4 py-2.5 text-right">
+                                <Badge tone={sig.tone}>{sig.label}</Badge>
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
                 </div>
               </div>
             )}
@@ -455,7 +581,7 @@ export function LandingPage({
                     body: 'Market orders sweep real resting depth without inventing synthetic liquidity. Unfilled market remainders cancel automatically while preserving fills.',
                   },
                 ].map((card) => (
-                  <div key={card.title} className="rounded-md border border-border bg-surface p-5 space-y-2">
+                  <div key={card.title} className="rounded-md border border-border bg-surface shadow-card p-5 space-y-2">
                     <div className="text-sm font-semibold text-ink-primary">{card.title}</div>
                     <p className="text-xs text-ink-secondary leading-relaxed">{card.body}</p>
                   </div>
@@ -479,7 +605,7 @@ export function LandingPage({
                     body: 'Every funding, reserve, release, debit, and credit writes an immutable row in account_ledger_entries for full balance reconciliation.',
                   },
                 ].map((card) => (
-                  <div key={card.title} className="rounded-md border border-border bg-surface p-5 space-y-2">
+                  <div key={card.title} className="rounded-md border border-border bg-surface shadow-card p-5 space-y-2">
                     <div className="text-sm font-semibold text-ink-primary">{card.title}</div>
                     <p className="text-xs text-ink-secondary leading-relaxed">{card.body}</p>
                   </div>
@@ -503,7 +629,7 @@ export function LandingPage({
                     body: 'Inspect every state transition—ACCEPTED, PARTIAL_FILL, FILLED, CANCELLED, or REJECTED—with timestamps and rejection reasons.',
                   },
                 ].map((card) => (
-                  <div key={card.title} className="rounded-md border border-border bg-surface p-5 space-y-2">
+                  <div key={card.title} className="rounded-md border border-border bg-surface shadow-card p-5 space-y-2">
                     <div className="text-sm font-semibold text-ink-primary">{card.title}</div>
                     <p className="text-xs text-ink-secondary leading-relaxed">{card.body}</p>
                   </div>
@@ -556,7 +682,7 @@ export function LandingPage({
               ].map((item) => {
                 const Icon = item.icon;
                 return (
-                  <div key={item.title} className="rounded-md border border-border bg-surface p-4 space-y-1.5">
+                  <div key={item.title} className="rounded-md border border-border bg-surface shadow-card p-4 space-y-1.5">
                     <div className="flex items-center gap-2 font-semibold text-ink-primary">
                       <Icon className="h-4 w-4 text-accent shrink-0" />
                       <span>{item.title}</span>
@@ -583,7 +709,7 @@ export function LandingPage({
                 { name: 'Bantler Market Replay', desc: 'Tick-by-tick historical & synthetic session replay' },
                 { name: 'Bantler Risk Studio', desc: 'Factor exposure, VaR, & portfolio stress analysis' },
               ].map((item) => (
-                <div key={item.name} className="rounded-md border border-border bg-canvas px-4 py-3.5 space-y-1.5">
+                <div key={item.name} className="rounded-md border border-border bg-surface shadow-card px-4 py-3.5 space-y-1.5">
                   <div className="font-semibold text-ink-primary whitespace-nowrap">{item.name}</div>
                   <div className="text-[11px] text-ink-muted leading-relaxed">{item.desc}</div>
                 </div>
