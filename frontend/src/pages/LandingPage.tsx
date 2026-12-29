@@ -55,7 +55,7 @@ function TickerAvatar({ symbol }: { symbol: string }) {
   return (
     <span
       className={clsx(
-        'h-8 w-8 rounded-full inline-flex items-center justify-center font-mono text-[10px] font-bold tracking-tight shrink-0 shadow-sm',
+        'h-8 w-8 rounded-lg inline-flex items-center justify-center font-mono text-[10px] font-bold tracking-tight shrink-0 shadow-sm ring-1 ring-inset ring-white/10',
         palette,
       )}
     >
@@ -137,11 +137,13 @@ export function LandingPage({
   const bidRatioPct = Math.min(92, Math.max(8, Math.round((bidImb + 100) / 2)));
 
   const leaderLists = useMemo(() => {
+    const byFlow = [...flowRows].sort((a, b) => b.flowScore - a.flowScore).slice(0, 5);
     const byVol = [...instruments].sort((a, b) => b.volume24h - a.volume24h).slice(0, 5);
-    const byGain = [...instruments].filter((i) => i.changePct >= 0).sort((a, b) => b.changePct - a.changePct).slice(0, 5);
-    const byLoss = [...instruments].filter((i) => i.changePct < 0).sort((a, b) => a.changePct - b.changePct).slice(0, 5);
-    return { byVol, byGain, byLoss };
-  }, [instruments]);
+    const byMove = [...instruments]
+      .sort((a, b) => Math.abs(b.changePct) - Math.abs(a.changePct))
+      .slice(0, 5);
+    return { byFlow, byVol, byMove };
+  }, [instruments, flowRows]);
 
   const selectAndScrollToSummary = (sym: string) => {
     setPreviewSymbol(sym);
@@ -233,15 +235,31 @@ export function LandingPage({
       </header>
 
       <main className="flex-1">
-        {/* Page 1 Style Hero: Clean White/Dark Editorial Header + Horizon Visual + Scroll-Reactive Superchart */}
-        <section className="relative pt-10 sm:pt-14 pb-8 px-4 sm:px-6 text-center">
+        {/* Bantler Original Hero: Editorial Display Typography + Orbital Horizon + Scroll-Reactive Superchart */}
+        <section className="relative pt-9 sm:pt-14 pb-8 px-4 sm:px-6 text-center">
           <div className="max-w-4xl mx-auto space-y-4">
+            <div className="inline-flex items-center gap-2 rounded-full border border-border bg-surface shadow-card px-3.5 py-1 text-[11px] font-medium text-ink-secondary">
+              <span className="h-1.5 w-1.5 rounded-full bg-gain animate-pulse" />
+              <span>Bantler Core Engine</span>
+              <span className="text-border-strong">•</span>
+              <span className="font-mono text-ink-primary">8 Simulated Books</span>
+              {simQuery.data && (
+                <>
+                  <span className="text-border-strong hidden sm:inline">•</span>
+                  <span className="font-mono text-accent hidden sm:inline">Tick #{simQuery.data.tickCount}</span>
+                </>
+              )}
+            </div>
+
             <h1 className="font-display text-4xl sm:text-6xl lg:text-[64px] font-extrabold tracking-[-0.025em] leading-[1.04] text-ink-primary">
-              Where simulated markets meet intelligence
+              Precision first.{' '}
+              <span className="bg-gradient-to-r from-[#2B6FF7] via-[#0d9488] to-[#14E88D] bg-clip-text text-transparent">
+                Markets unlocked.
+              </span>
             </h1>
 
             <p className="text-sm sm:text-lg text-ink-secondary max-w-2xl mx-auto leading-relaxed">
-              Interactive Supercharts, Phoenix-style live money flow, and FIFO order matching built for zero-risk execution mastery.
+              Analyze live candlestick structure, real-time order-book money flow, and deterministic FIFO matching inside a calm paper-trading workspace.
             </p>
 
             <div className="flex flex-col items-center gap-2.5 pt-2">
@@ -602,65 +620,108 @@ export function LandingPage({
           </ScrollReveal>
         </section>
 
-        {/* Pages 6-7 Style: Highest Volume / Session Gainers / Session Losers Leader Lists */}
+        {/* Bantler Market Pulse Matrix: Accumulation Flow / Liquidity & Volume / Top Session Movers */}
         {instruments.length > 0 && (
           <section className="max-w-7xl mx-auto px-4 sm:px-6 pb-10">
             <ScrollReveal>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+                {/* Column 1: Live Accumulation & Order-Book Flow */}
+                <div className="rounded-xl border border-border bg-surface shadow-card overflow-hidden flex flex-col">
+                  <div className="px-4 py-3 border-b border-border flex items-center justify-between">
+                    <h3 className="font-display text-sm font-bold text-ink-primary inline-flex items-center gap-1.5">
+                      Accumulation Flow
+                      <ChevronRight className="h-4 w-4 text-ink-muted" />
+                    </h3>
+                    <span className="text-[10px] font-mono uppercase text-accent">Book Pressure</span>
+                  </div>
+                  <div className="divide-y divide-border/50 flex-1">
+                    {(leaderLists.byFlow.length > 0 ? leaderLists.byFlow : leaderLists.byVol).map((row) => {
+                      const flow = flowRows.find((f) => f.symbol === row.symbol);
+                      const imb = flow?.bookImbalancePct ?? 0;
+                      const mfi = flow?.moneyFlowIndex ?? 50;
+                      const bidShare = Math.min(92, Math.max(8, Math.round((imb + 100) / 2)));
+                      return (
+                        <button
+                          key={`flow-${row.symbol}`}
+                          type="button"
+                          onClick={() => selectAndScrollToSummary(row.symbol)}
+                          className="w-full flex items-center justify-between gap-2 px-4 py-2.5 text-left hover:bg-surface-elevated/60 transition-colors"
+                        >
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            <TickerAvatar symbol={row.symbol} />
+                            <div className="min-w-0">
+                              <div className="text-xs font-semibold text-ink-primary truncate">{row.name}</div>
+                              <div className="flex items-center gap-2 mt-0.5">
+                                <span className="text-[10px] font-mono text-ink-muted">{row.symbol}</span>
+                                <span className="h-1 w-14 rounded-full overflow-hidden flex bg-surface-elevated">
+                                  <span className="bg-gain" style={{ width: `${bidShare}%` }} />
+                                  <span className="bg-loss" style={{ width: `${100 - bidShare}%` }} />
+                                </span>
+                              </div>
+                            </div>
+                          </div>
+                          <div className="text-right font-mono tabular-nums shrink-0">
+                            <div className={clsx('text-xs font-semibold', imb >= 0 ? 'text-gain' : 'text-loss')}>
+                              {imb >= 0 ? '+' : ''}{imb.toFixed(1)}%
+                            </div>
+                            <div className="text-[10px] text-ink-muted">MFI {mfi.toFixed(0)}</div>
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Column 2 & 3: Liquidity & Volume + Session Volatility Movers */}
                 {(
                   [
-                    { title: 'Highest volume', items: leaderLists.byVol, key: 'vol' },
-                    { title: 'Session gainers', items: leaderLists.byGain, key: 'gain' },
-                    { title: 'Session losers', items: leaderLists.byLoss, key: 'loss' },
-                  ] as Array<{ title: string; items: Instrument[]; key: string }>
+                    { title: 'Liquidity & Volume', items: leaderLists.byVol, key: 'vol', tag: '24h Depth' },
+                    { title: 'Session Volatility', items: leaderLists.byMove, key: 'move', tag: 'Abs Move' },
+                  ] as Array<{ title: string; items: Instrument[]; key: string; tag: string }>
                 ).map((col) => (
                   <div
                     key={col.key}
                     className="rounded-xl border border-border bg-surface shadow-card overflow-hidden flex flex-col"
                   >
                     <div className="px-4 py-3 border-b border-border flex items-center justify-between">
-                      <h3 className="font-display text-sm font-bold text-ink-primary inline-flex items-center gap-1">
+                      <h3 className="font-display text-sm font-bold text-ink-primary inline-flex items-center gap-1.5">
                         {col.title}
                         <ChevronRight className="h-4 w-4 text-ink-muted" />
                       </h3>
-                      <span className="text-[10px] font-mono uppercase text-ink-muted">Synthetic</span>
+                      <span className="text-[10px] font-mono uppercase text-ink-muted">{col.tag}</span>
                     </div>
                     <div className="divide-y divide-border/50 flex-1">
-                      {col.items.length === 0 ? (
-                        <div className="px-4 py-6 text-xs text-ink-muted text-center">
-                          No {col.key === 'loss' ? 'negative' : 'positive'} session movers right now.
-                        </div>
-                      ) : (
-                        col.items.map((inst) => {
-                          const up = inst.changePct >= 0;
-                          return (
-                            <button
-                              key={`${col.key}-${inst.symbol}`}
-                              type="button"
-                              onClick={() => selectAndScrollToSummary(inst.symbol)}
-                              className="w-full flex items-center justify-between gap-2 px-4 py-2.5 text-left hover:bg-surface-elevated/60 transition-colors"
-                            >
-                              <div className="flex items-center gap-2.5 min-w-0">
-                                <TickerAvatar symbol={inst.symbol} />
-                                <div className="min-w-0">
-                                  <div className="text-xs font-semibold text-ink-primary truncate">{inst.name}</div>
-                                  <div className="text-[10px] font-mono text-ink-muted">{inst.symbol}</div>
+                      {col.items.map((inst) => {
+                        const up = inst.changePct >= 0;
+                        return (
+                          <button
+                            key={`${col.key}-${inst.symbol}`}
+                            type="button"
+                            onClick={() => selectAndScrollToSummary(inst.symbol)}
+                            className="w-full flex items-center justify-between gap-2 px-4 py-2.5 text-left hover:bg-surface-elevated/60 transition-colors"
+                          >
+                            <div className="flex items-center gap-2.5 min-w-0">
+                              <TickerAvatar symbol={inst.symbol} />
+                              <div className="min-w-0">
+                                <div className="text-xs font-semibold text-ink-primary truncate">{inst.name}</div>
+                                <div className="text-[10px] font-mono text-ink-muted">
+                                  {inst.symbol} • {inst.baseSpreadBps.toFixed(1)} bps
                                 </div>
                               </div>
-                              <div className="text-right font-mono tabular-nums shrink-0">
-                                <div className="text-xs font-semibold text-ink-primary">
-                                  {formatPrice(inst.lastPrice, inst.priceScale)}
-                                </div>
-                                <div className={clsx('text-[11px]', up ? 'text-gain' : 'text-loss')}>
-                                  {col.key === 'vol'
-                                    ? `${formatCompactNumber(inst.volume24h)} vol`
-                                    : formatSignedPct(inst.changePct)}
-                                </div>
+                            </div>
+                            <div className="text-right font-mono tabular-nums shrink-0">
+                              <div className="text-xs font-semibold text-ink-primary">
+                                {formatPrice(inst.lastPrice, inst.priceScale)}
                               </div>
-                            </button>
-                          );
-                        })
-                      )}
+                              <div className={clsx('text-[11px]', up ? 'text-gain' : 'text-loss')}>
+                                {col.key === 'vol'
+                                  ? `${formatCompactNumber(inst.volume24h)} vol`
+                                  : formatSignedPct(inst.changePct)}
+                              </div>
+                            </div>
+                          </button>
+                        );
+                      })}
                     </div>
                   </div>
                 ))}
@@ -1015,8 +1076,8 @@ export function LandingPage({
 
           <ScrollReveal>
             <div className="border-t border-border pt-6 text-center overflow-hidden">
-              <div className="font-display font-extrabold text-ink-primary text-lg sm:text-2xl md:text-3xl tracking-[0.28em] uppercase">
-                LOOK FIRST / THEN SIMULATE.
+              <div className="font-display font-extrabold text-ink-primary text-base sm:text-xl md:text-2xl tracking-[0.26em] uppercase">
+                WHERE MARKETS MEET INTELLIGENCE.
               </div>
             </div>
           </ScrollReveal>
