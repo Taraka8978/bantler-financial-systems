@@ -246,4 +246,42 @@ class BantlerIntegrationTests {
         assertThat(bidsAfter).isEqualTo(bidsBefore);
         assertThat(orderRepository.findByAccountIdAndClientOrderId(accountId, tooLongClientId)).isEmpty();
     }
+
+    @Test
+    void liveMarketFlowReflectsOrderBookDepthAndRealExecutions() throws Exception {
+        Cookie cookie = registerAndGetCookie("flow+" + UUID.randomUUID() + "@test.local", "Flow Screener Tester");
+
+        // Submit a market buy order on BTLX to generate an authoritative execution
+        mockMvc.perform(post("/api/v1/orders")
+                        .with(csrf())
+                        .cookie(cookie)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "clientOrderId": "flow-mkt-buy-1",
+                                  "symbol": "BTLX",
+                                  "side": "BUY",
+                                  "type": "MARKET",
+                                  "quantity": 2
+                                }
+                                """))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.status").value("FILLED"));
+
+        MvcResult flowRes = mockMvc.perform(get("/api/v1/market/flow"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.instruments").isArray())
+                .andExpect(jsonPath("$.sectors").isArray())
+                .andExpect(jsonPath("$.recentExecutions").isArray())
+                .andExpect(jsonPath("$.recentExecutions[0].symbol").value("BTLX"))
+                .andReturn();
+
+        JsonNode flowJson = objectMapper.readTree(flowRes.getResponse().getContentAsString());
+        assertThat(flowJson.get("instruments").size()).isGreaterThanOrEqualTo(8);
+        assertThat(flowJson.get("sectors").size()).isGreaterThanOrEqualTo(5);
+
+        // Verify SSE endpoint opens cleanly
+        mockMvc.perform(get("/api/v1/market/stream").accept(MediaType.TEXT_EVENT_STREAM))
+                .andExpect(status().isOk());
+    }
 }

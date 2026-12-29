@@ -110,6 +110,8 @@ test.describe('Bantler Markets End-to-End Journeys', () => {
 
     await page.getByRole('button', { name: 'Markets', exact: true }).click();
     await expect(page.getByText('Bantler Market Screener')).toBeVisible();
+    await expect(page.getByText('Sector Capital Flow Heatmap')).toBeVisible();
+    await expect(page.getByText('Live Order Matching Feed')).toBeVisible();
     await page.getByRole('button', { name: 'Inspect' }).first().click();
     await expect(page.getByText(/Simulated Instrument/i)).toBeVisible();
 

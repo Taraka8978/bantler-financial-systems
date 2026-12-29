@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { clsx } from 'clsx';
 import { api } from '@/lib/apiClient';
+import { useMarketStream } from '@/lib/useMarketStream';
 import type { Instrument, UserAccount } from '@/types/api';
 import { Button } from '@/components/ui/Button';
 import { Skeleton } from '@/components/ui/FeedbackStates';
@@ -124,6 +125,7 @@ export default function App() {
   });
 
   const user = meQuery.data ?? null;
+  const streamStatus = useMarketStream(Boolean(user));
 
   const headerInstrumentsQuery = useQuery<Instrument[]>({
     queryKey: ['instruments'],
@@ -211,8 +213,8 @@ export default function App() {
     <div className="min-h-screen bg-canvas text-ink-primary flex flex-col">
       {/* Top TradingView-Style Workspace Header */}
       <header className="border-b border-border bg-surface sticky top-0 z-40">
-        <div className="max-w-[1600px] mx-auto px-3 sm:px-4 h-12 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-4 min-w-0">
+        <div className="max-w-[1600px] mx-auto px-3 sm:px-4 h-12 flex items-center justify-between gap-2 xl:gap-3">
+          <div className="flex items-center gap-2 xl:gap-4 min-w-0">
             <button
               type="button"
               onClick={() => navigate('landing')}
@@ -226,17 +228,17 @@ export default function App() {
               type="button"
               onClick={() => setSymbolSearchOpen(true)}
               aria-label="Open symbol search"
-              className="hidden sm:inline-flex items-center gap-2 h-8 px-2.5 rounded-sm border border-border bg-canvas hover:border-border-strong text-xs text-ink-secondary hover:text-ink-primary transition-colors"
+              className="hidden sm:inline-flex items-center gap-2 h-8 px-2.5 rounded-sm border border-border bg-canvas hover:border-border-strong text-xs text-ink-secondary hover:text-ink-primary transition-colors shrink-0"
             >
               <Search className="h-3.5 w-3.5 text-accent" />
               <span className="font-mono font-semibold text-ink-primary">{selectedSymbol}</span>
-              <span className="hidden xl:inline text-ink-muted">Search</span>
-              <kbd className="hidden xl:inline px-1.5 py-0.5 text-[10px] font-mono rounded-sm bg-surface border border-border text-ink-muted">
+              <span className="hidden 2xl:inline text-ink-muted">Search</span>
+              <kbd className="hidden 2xl:inline px-1.5 py-0.5 text-[10px] font-mono rounded-sm bg-surface border border-border text-ink-muted">
                 Ctrl+K
               </kbd>
             </button>
 
-            <nav className="hidden lg:flex items-center gap-0.5" aria-label="Primary navigation">
+            <nav className="hidden lg:flex items-center gap-0.5 min-w-0" aria-label="Primary navigation">
               {NAV_ITEMS.map((item) => {
                 const Icon = item.icon;
                 const active = view === item.id || (item.id === 'markets' && view === 'instrument');
@@ -246,7 +248,7 @@ export default function App() {
                     type="button"
                     onClick={() => navigate(item.id)}
                     className={clsx(
-                      'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-sm text-xs font-medium transition-colors whitespace-nowrap',
+                      'inline-flex items-center gap-1.5 px-2 xl:px-2.5 py-1.5 rounded-sm text-xs font-medium transition-colors whitespace-nowrap',
                       active
                         ? 'bg-surface-elevated text-ink-primary border border-border-strong'
                         : 'text-ink-secondary hover:text-ink-primary hover:bg-surface-elevated/50',
@@ -260,14 +262,14 @@ export default function App() {
             </nav>
           </div>
 
-          <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+          <div className="flex items-center gap-2 shrink-0">
             <ThemeSwitcher compact />
-            <span className="hidden xl:inline-flex items-center gap-1.5 rounded-sm border border-border bg-canvas px-2 py-1 text-[11px] text-ink-secondary">
+            <span className="hidden 2xl:inline-flex items-center gap-1.5 rounded-sm border border-border bg-canvas px-2 py-1 text-[11px] text-ink-secondary">
               <ShieldCheck className="h-3.5 w-3.5 text-accent" />
               Paper Trading
             </span>
 
-            <div className="hidden sm:block text-right">
+            <div className="hidden xl:block text-right">
               <div className="text-xs font-medium leading-none">{user.fullName}</div>
               <div className="text-[10px] font-mono text-ink-muted mt-0.5">{user.accountCode}</div>
             </div>
@@ -281,7 +283,7 @@ export default function App() {
               className="hidden lg:inline-flex"
             >
               <LogOut className="h-3.5 w-3.5" />
-              Sign Out
+              <span className="hidden xl:inline">Sign Out</span>
             </Button>
 
             <button
@@ -336,6 +338,7 @@ export default function App() {
               syncRoute('instrument', authMode, sym);
             }}
             onOpenSymbolSearch={() => setSymbolSearchOpen(true)}
+            streamStatus={streamStatus}
           />
         )}
         {view === 'markets' && (
@@ -347,6 +350,7 @@ export default function App() {
             onOpenDetail={(sym) => {
               syncRoute('instrument', authMode, sym);
             }}
+            streamStatus={streamStatus}
           />
         )}
         {view === 'instrument' && (

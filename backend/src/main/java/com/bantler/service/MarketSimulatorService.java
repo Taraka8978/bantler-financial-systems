@@ -10,6 +10,7 @@ import com.bantler.domain.entity.*;
 import com.bantler.domain.repository.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -43,6 +44,7 @@ public class MarketSimulatorService {
     private final BantlerProperties properties;
     private final AuditService auditService;
     private final TransactionTemplate transactionTemplate;
+    private final ApplicationEventPublisher eventPublisher;
 
     public MarketSimulatorService(
             SimulatorStateRepository simulatorStateRepository,
@@ -57,7 +59,8 @@ public class MarketSimulatorService {
             PasswordEncoder passwordEncoder,
             BantlerProperties properties,
             AuditService auditService,
-            TransactionTemplate transactionTemplate
+            TransactionTemplate transactionTemplate,
+            ApplicationEventPublisher eventPublisher
     ) {
         this.simulatorStateRepository = simulatorStateRepository;
         this.instrumentRepository = instrumentRepository;
@@ -72,6 +75,7 @@ public class MarketSimulatorService {
         this.properties = properties;
         this.auditService = auditService;
         this.transactionTemplate = transactionTemplate;
+        this.eventPublisher = eventPublisher;
     }
 
     @Transactional
@@ -236,13 +240,15 @@ public class MarketSimulatorService {
             transactionTemplate.executeWithoutResult(tx -> tickSingleSymbol(symbol, initialState, nextTick, now));
         }
 
-        return transactionTemplate.execute(tx -> {
+        SimulatorStateEntity updated = transactionTemplate.execute(tx -> {
             SimulatorStateEntity fresh = getOrCreateState();
             fresh.setTickCount(nextTick);
             fresh.setLastTickAt(now);
             fresh.setUpdatedAt(now);
             return simulatorStateRepository.save(fresh);
         });
+        eventPublisher.publishEvent(new MarketActivityEvent("TICK", "ALL", now));
+        return updated;
     }
 
     private void tickSingleSymbol(String symbol, SimulatorStateEntity state, long nextTick, Instant now) {

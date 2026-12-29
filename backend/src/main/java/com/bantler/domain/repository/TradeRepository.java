@@ -9,4 +9,5 @@ import java.util.UUID;
 
 public interface TradeRepository extends JpaRepository<TradeEntity, UUID>, JpaSpecificationExecutor<TradeEntity> {
     List<TradeEntity> findTop50BySymbolIgnoreCaseOrderByExecutedAtDesc(String symbol);
+    List<TradeEntity> findTop30ByOrderByExecutedAtDesc();
 }

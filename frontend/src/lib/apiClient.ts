@@ -4,6 +4,7 @@ import type {
   InsightsReport,
   Instrument,
   LedgerEntry,
+  MarketFlowSnapshot,
   Order,
   OrderBookSnapshot,
   OrderSide,
@@ -40,7 +41,7 @@ function getCookie(name: string): string | null {
 
 const API_BASE = ((import.meta.env.VITE_API_BASE_URL as string | undefined) ?? '').replace(/\/$/, '');
 
-function apiUrl(path: string): string {
+export function apiUrl(path: string): string {
   return `${API_BASE}${path}`;
 }
 
@@ -130,6 +131,7 @@ export const api = {
     request<OrderBookSnapshot>(`/api/v1/market/${encodeURIComponent(symbol)}/orderbook?depth=${depth}`),
   getRecentMarketTrades: (symbol: string) =>
     request<PublicTrade[]>(`/api/v1/market/${encodeURIComponent(symbol)}/trades`),
+  getMarketFlow: () => request<MarketFlowSnapshot>('/api/v1/market/flow'),
 
   // Watchlists
   listWatchlists: () => request<Watchlist[]>('/api/v1/watchlists'),

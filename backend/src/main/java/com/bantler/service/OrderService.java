@@ -6,6 +6,7 @@ import com.bantler.core.accounting.PositionState;
 import com.bantler.core.model.*;
 import com.bantler.domain.entity.*;
 import com.bantler.domain.repository.*;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -36,6 +37,7 @@ public class OrderService {
     private final PortfolioSnapshotRepository snapshotRepository;
     private final OrderRejectionAuditService rejectionAuditService;
     private final AuditService auditService;
+    private final ApplicationEventPublisher eventPublisher;
 
     public OrderService(
             MatchingEngineRegistry engineRegistry,
@@ -48,7 +50,8 @@ public class OrderService {
             AccountLedgerEntryRepository ledgerRepository,
             PortfolioSnapshotRepository snapshotRepository,
             OrderRejectionAuditService rejectionAuditService,
-            AuditService auditService
+            AuditService auditService,
+            ApplicationEventPublisher eventPublisher
     ) {
         this.engineRegistry = engineRegistry;
         this.instrumentRepository = instrumentRepository;
@@ -61,6 +64,7 @@ public class OrderService {
         this.snapshotRepository = snapshotRepository;
         this.rejectionAuditService = rejectionAuditService;
         this.auditService = auditService;
+        this.eventPublisher = eventPublisher;
     }
 
     public record SubmitOrderCommand(
@@ -350,6 +354,7 @@ public class OrderService {
             if (!matchResult.executions().isEmpty()) {
                 capturePortfolioSnapshot(takerAccount.getId(), now);
             }
+            publishAfterCommit("ORDER", symbol, now);
         }
 
         return new OrderDetailResult(takerOrder, takerEvents);
@@ -425,7 +430,22 @@ public class OrderService {
         auditService.record(userId, "ORDER_CANCELLED", "ORDER", order.getId().toString(), clientIp,
                 "Cancelled remaining quantity " + remainingQty + " on " + order.getSymbol());
 
+        publishAfterCommit("CANCEL", order.getSymbol(), now);
+
         return new OrderDetailResult(order, orderEventRepository.findByOrderIdOrderByOccurredAtAsc(order.getId()));
+    }
+
+    private void publishAfterCommit(String reason, String symbol, Instant occurredAt) {
+        if (TransactionSynchronizationManager.isSynchronizationActive()) {
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                @Override
+                public void afterCommit() {
+                    eventPublisher.publishEvent(new MarketActivityEvent(reason, symbol, occurredAt));
+                }
+            });
+        } else {
+            eventPublisher.publishEvent(new MarketActivityEvent(reason, symbol, occurredAt));
+        }
     }
 
     @Transactional(readOnly = true)

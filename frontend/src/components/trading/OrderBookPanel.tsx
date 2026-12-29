@@ -29,6 +29,12 @@ export function OrderBookPanel({
     ...bids.map((b) => b.totalQuantity),
   );
 
+  const totalBidNotional = bids.reduce((acc, l) => acc + l.price * l.totalQuantity, 0);
+  const totalAskNotional = asks.reduce((acc, l) => acc + l.price * l.totalQuantity, 0);
+  const combinedNotional = totalBidNotional + totalAskNotional;
+  const bidRatioPct = combinedNotional > 0 ? Math.round((totalBidNotional / combinedNotional) * 100) : 50;
+  const askRatioPct = 100 - bidRatioPct;
+
   return (
     <Card
       title="Order Book"
@@ -54,6 +60,19 @@ export function OrderBookPanel({
         </div>
       ) : (
         <div className="text-xs font-mono tabular-nums">
+          {/* Live Bid / Ask Depth Imbalance Meter */}
+          <div className="px-3 py-2 border-b border-border bg-canvas/40 space-y-1">
+            <div className="flex items-center justify-between text-[10px] font-sans uppercase tracking-wider">
+              <span className="text-gain font-semibold">Bid Depth {bidRatioPct}%</span>
+              <span className="text-ink-muted">Book Pressure</span>
+              <span className="text-loss font-semibold">Ask Depth {askRatioPct}%</span>
+            </div>
+            <div className="h-1.5 w-full rounded-full overflow-hidden flex bg-surface-elevated">
+              <div className="bg-gain transition-all duration-300" style={{ width: `${bidRatioPct}%` }} />
+              <div className="bg-loss transition-all duration-300" style={{ width: `${askRatioPct}%` }} />
+            </div>
+          </div>
+
           <div className="grid grid-cols-3 px-3 py-1.5 text-[10px] font-sans font-semibold uppercase tracking-wider text-ink-muted border-b border-border">
             <span>Price</span>
             <span className="text-right">Size</span>

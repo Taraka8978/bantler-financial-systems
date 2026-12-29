@@ -8,12 +8,14 @@ import {
   Magnet,
   Maximize2,
   Minimize2,
+  Radio,
   Search,
   SlidersHorizontal,
   X,
 } from 'lucide-react';
 import { clsx } from 'clsx';
 import { api, ApiClientError } from '@/lib/apiClient';
+import type { MarketStreamStatus } from '@/lib/useMarketStream';
 import {
   formatCompactNumber,
   formatCurrency,
@@ -46,11 +48,13 @@ export function DashboardPage({
   onSelectSymbol,
   onOpenInstrumentDetail,
   onOpenSymbolSearch,
+  streamStatus = 'POLLING',
 }: {
   selectedSymbol: string;
   onSelectSymbol: (symbol: string) => void;
   onOpenInstrumentDetail: (symbol: string) => void;
   onOpenSymbolSearch?: () => void;
+  streamStatus?: MarketStreamStatus;
 }) {
   const queryClient = useQueryClient();
   const { pushToast } = useToast();
@@ -79,6 +83,12 @@ export function DashboardPage({
   const instrumentsQuery = useQuery({
     queryKey: ['instruments'],
     queryFn: () => api.listInstruments(),
+    refetchInterval: 4000,
+  });
+
+  const marketFlowQuery = useQuery({
+    queryKey: ['market-flow'],
+    queryFn: () => api.getMarketFlow(),
     refetchInterval: 4000,
   });
 
@@ -170,6 +180,9 @@ export function DashboardPage({
   const instruments = instrumentsQuery.data ?? [];
   const activeInstrument =
     instruments.find((i) => i.symbol === selectedSymbol) ?? instruments[0];
+  const activeFlow = (marketFlowQuery.data?.instruments ?? []).find(
+    (f) => f.symbol === (activeInstrument?.symbol ?? selectedSymbol),
+  );
   const portfolio = portfolioQuery.data;
   const simulator = simulatorQuery.data;
   const recentOrders = ordersQuery.data?.content ?? [];
@@ -182,7 +195,7 @@ export function DashboardPage({
   return (
     <div className="space-y-3">
       {/* Unified TradingView Instrument + Portfolio Telemetry Bar */}
-      <div className="rounded-md border border-border bg-surface px-3.5 py-2.5 flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+      <div className="rounded-md border border-border bg-surface shadow-card px-3.5 py-2.5 flex flex-col xl:flex-row xl:items-center justify-between gap-3">
         {/* Left: Symbol Picker + OHLC Stats */}
         {instrumentsQuery.isError ? (
           <ErrorBanner
@@ -239,7 +252,7 @@ export function DashboardPage({
                 />
               </div>
 
-              <div className="hidden sm:grid grid-cols-3 gap-3 text-xs">
+              <div className="hidden sm:grid grid-cols-4 gap-3 text-xs">
                 <div>
                   <div className="text-[10px] text-ink-muted uppercase">High</div>
                   <div className="font-mono tabular-nums">
@@ -256,6 +269,17 @@ export function DashboardPage({
                   <div className="text-[10px] text-ink-muted uppercase">24h Vol</div>
                   <div className="font-mono tabular-nums">
                     {formatCompactNumber(activeInstrument.volume24h)}
+                  </div>
+                </div>
+                <div>
+                  <div className="text-[10px] text-ink-muted uppercase">MFI / Flow</div>
+                  <div
+                    className={clsx(
+                      'font-mono tabular-nums font-medium',
+                      (activeFlow?.bookImbalancePct ?? 0) >= 0 ? 'text-gain' : 'text-loss',
+                    )}
+                  >
+                    {activeFlow ? `${activeFlow.moneyFlowIndex.toFixed(0)} • ${activeFlow.bookImbalancePct >= 0 ? '+' : ''}${activeFlow.bookImbalancePct.toFixed(0)}%` : '—'}
                   </div>
                 </div>
               </div>
@@ -317,6 +341,18 @@ export function DashboardPage({
           </div>
 
           <div className="flex items-center gap-2 ml-auto xl:ml-0">
+            <span
+              title={streamStatus === 'LIVE' ? 'Real-time Server-Sent Events stream connected' : 'Fallback polling active'}
+              className={clsx(
+                'inline-flex items-center gap-1 rounded-sm border px-1.5 py-0.5 text-[10px] font-mono',
+                streamStatus === 'LIVE'
+                  ? 'border-gain/40 bg-gain-soft text-gain'
+                  : 'border-border bg-canvas text-ink-muted',
+              )}
+            >
+              <Radio className={clsx('h-2.5 w-2.5', streamStatus === 'LIVE' && 'animate-pulse')} />
+              {streamStatus}
+            </span>
             {simulator ? (
               <Badge tone={simulatorStatusTone(simulator.status)}>{simulator.status}</Badge>
             ) : (

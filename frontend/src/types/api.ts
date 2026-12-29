@@ -83,6 +83,67 @@ export interface PublicTrade {
   executedAt: string;
 }
 
+export type FlowSignal =
+  | 'ACCUMULATION'
+  | 'DISTRIBUTION'
+  | 'BID_PRESSURE'
+  | 'ASK_PRESSURE'
+  | 'BALANCED';
+
+export interface InstrumentFlowRow {
+  symbol: string;
+  name: string;
+  sector: string;
+  assetClass: string;
+  priceScale: number;
+  quantityScale: number;
+  lastPrice: number;
+  change: number;
+  changePct: number;
+  volume24h: number;
+  bestBid: number | null;
+  bestAsk: number | null;
+  spreadBps: number;
+  bidDepthQty: number;
+  askDepthQty: number;
+  bidDepthNotional: number;
+  askDepthNotional: number;
+  bookImbalancePct: number;
+  restingOrderCount: number;
+  moneyFlowIndex: number;
+  netMoneyFlowNotional: number;
+  rvol: number;
+  takerBuyNotional: number;
+  takerSellNotional: number;
+  netTradeFlowNotional: number;
+  recentTradeCount: number;
+  flowSignal: FlowSignal;
+  flowScore: number;
+}
+
+export interface SectorFlowSummary {
+  sector: string;
+  instrumentCount: number;
+  avgChangePct: number;
+  netMoneyFlowNotional: number;
+  avgBookImbalancePct: number;
+  totalVolume24h: number;
+  leaderSymbol: string;
+  dominantSignal: 'INFLOW' | 'OUTFLOW' | 'MIXED';
+}
+
+export interface MarketFlowSnapshot {
+  generatedAt: string;
+  simulatorStatus: SimulatorRunStatus;
+  tickCount: number;
+  netMarketFlowNotional: number;
+  totalBidNotional: number;
+  totalAskNotional: number;
+  sectors: SectorFlowSummary[];
+  instruments: InstrumentFlowRow[];
+  recentExecutions: PublicTrade[];
+}
+
 export interface OrderEvent {
   id: string;
   eventType: string;

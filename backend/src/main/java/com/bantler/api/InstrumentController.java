@@ -5,8 +5,12 @@ import com.bantler.domain.entity.InstrumentEntity;
 import com.bantler.domain.entity.MarketCandleEntity;
 import com.bantler.domain.entity.TradeEntity;
 import com.bantler.service.MarketDataService;
+import com.bantler.service.MarketFlowService;
+import com.bantler.service.MarketStreamService;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -19,9 +23,17 @@ import java.util.UUID;
 public class InstrumentController {
 
     private final MarketDataService marketDataService;
+    private final MarketFlowService marketFlowService;
+    private final MarketStreamService marketStreamService;
 
-    public InstrumentController(MarketDataService marketDataService) {
+    public InstrumentController(
+            MarketDataService marketDataService,
+            MarketFlowService marketFlowService,
+            MarketStreamService marketStreamService
+    ) {
         this.marketDataService = marketDataService;
+        this.marketFlowService = marketFlowService;
+        this.marketStreamService = marketStreamService;
     }
 
     public record InstrumentResponse(
@@ -125,6 +137,16 @@ public class InstrumentController {
                 ))
                 .toList();
         return ResponseEntity.ok(trades);
+    }
+
+    @GetMapping("/market/flow")
+    public ResponseEntity<MarketFlowService.MarketFlowSnapshot> getMarketFlow() {
+        return ResponseEntity.ok(marketFlowService.buildFlowSnapshot());
+    }
+
+    @GetMapping(value = "/market/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
+    public SseEmitter streamMarketUpdates() {
+        return marketStreamService.subscribe();
     }
 
     public static InstrumentResponse toInstrumentResponse(InstrumentEntity inst) {
