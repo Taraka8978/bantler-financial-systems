@@ -5,7 +5,7 @@
       "destination": "https://bantler-backend.onrender.com/api/:path*"
     },
     {
-      "source": "/((?!api/|assets/|favicon\\.svg|bantler-brand-mark\\.jpg).*)",
+      "source": "/((?!api/|assets/|favicon\\.svg|bantler-brand-mark\\.jpg|bantler-horizon\\.jpg).*)",
       "destination": "/index.html"
     }
   ]

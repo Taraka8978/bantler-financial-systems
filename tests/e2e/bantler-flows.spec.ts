@@ -146,7 +146,7 @@ test.describe('Bantler Markets End-to-End Journeys', () => {
 
     // Sign in as local demo trader and verify dashboard across mobile & tablet widths
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.getByRole('button', { name: 'Sign In', exact: true }).click();
+    await page.getByRole('button', { name: 'Sign In', exact: true }).first().click();
     await page.getByRole('button', { name: 'Fill Demo Trader Credentials' }).click();
     await page.getByRole('button', { name: 'Sign In', exact: true }).last().click();
     await expect(page.getByText(/Switch Instrument/i)).toBeVisible({ timeout: 15000 });
